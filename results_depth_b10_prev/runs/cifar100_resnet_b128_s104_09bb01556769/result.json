@@ -1,0 +1,58 @@
+{
+  "config": {
+    "version": "1.0.0",
+    "epochs": 100,
+    "blocks_per_stage": 10,
+    "width": 16,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "val_size": 5000,
+    "split_seed": 20260929,
+    "eval_batch": 128,
+    "diagnostic_samples": 512,
+    "diagnostic_every": 10,
+    "gradient_samples": 32,
+    "intervention_samples": 1024,
+    "intervention_blocks": null,
+    "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+    "bn": "running statistics; affine=True",
+    "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+    "precision": "fp32, no AMP",
+    "optimizer": "SGD; no weight decay on scalar memory parameters",
+    "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+    "memory_stage_policy": "reset to projected input of stage-entry block",
+    "method": "resnet",
+    "dataset": "cifar100",
+    "batch_size": 128,
+    "eta": null,
+    "beta": null,
+    "seed": 104,
+    "run_id": "cifar100_resnet_b128_s104_09bb01556769"
+  },
+  "selected_epoch": 98,
+  "validation": {
+    "loss": 1.2634120922088623,
+    "accuracy": 71.6,
+    "n": 5000
+  },
+  "test": {
+    "loss": 1.2644498724937439,
+    "accuracy": 70.59,
+    "n": 10000
+  },
+  "final_validation": {
+    "epoch": 100,
+    "train_loss": 0.09694036832385593,
+    "train_accuracy": 98.03777777777778,
+    "validation_loss": 1.2585155387878417,
+    "validation_accuracy": 71.54,
+    "lr": 2.467198171342e-05,
+    "train_seconds": 32.641391307115555,
+    "best_epoch": 98,
+    "best_validation_accuracy": 71.6
+  },
+  "elapsed_seconds": 4461.928693536669,
+  "peak_cuda_allocated_bytes": 1001021440,
+  "intervention_effects": []
+}

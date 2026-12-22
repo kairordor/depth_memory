@@ -1,0 +1,26 @@
+{
+  "time": "2026-10-21T12:14:18+0900",
+  "argv": [
+    "recover_core.py",
+    "--run",
+    "--suite",
+    "core",
+    "--resume",
+    "--retry-failed",
+    "--workers",
+    "0",
+    "--output",
+    "results",
+    "--data",
+    "/home/jem/jem/data",
+    "--run-id",
+    "cifar100_memory_learned_b128_s42_c8c007e98e63",
+    "--max-runs",
+    "1"
+  ],
+  "source_sha256": "4656f44353c295155c3b75020a3e59b645f77b489e996a40c670a7387638b29d",
+  "run_count": 1,
+  "run_ids": [
+    "cifar100_memory_learned_b128_s42_c8c007e98e63"
+  ]
+}

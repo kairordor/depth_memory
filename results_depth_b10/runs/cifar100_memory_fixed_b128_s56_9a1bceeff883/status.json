@@ -1,0 +1,6 @@
+{
+  "state": "interrupted",
+  "message": "Saved at batch boundary",
+  "epoch": 52,
+  "next_batch": 17
+}

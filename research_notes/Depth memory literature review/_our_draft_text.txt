@@ -1,0 +1,482 @@
+A Within-Image Depth Memory for Residual CNNs:
+Networks Come to Rely on It, but It Does Not Reliably Improve Accuracy
+Jirayus Lapamnuaypol
+Tokyo City University — internal reading draft (not for submission)
+
+Abstract. We add to a CIFAR residual network a differentiable state that is carried from block to block within one image's
+forward pass: each block writes its input into an exponential moving average M with rate η and reads a mixture (1−β)x +
+βM of the current input and the stored history as its shortcut. We compare a fixed version (η = β = 0.5) and a version with
+one learned η and β per block against a standard ResNet, a plain network, and a two-skip network that averages the current
+and previous block inputs, on CIFAR-10 and CIFAR-100 with ResNet-32 at training batches 16/32/128, five seeds each,
+and on CIFAR-100 with ResNet-62 and ResNet-110. Across the 12 ResNet-32 cells, mean paired test-accuracy differences
+to ResNet lie between -0.51 and +0.36 pp, inside or close to the ±0.5 pp seed noise. Deeper networks do not give a
+consistent gain (+0.56 pp at 62 blocks, -0.44 pp at 110 blocks for the learned version). Training the learned coefficient
+pattern as a fixed design on new seeds gives +0.73 pp, partly because ResNet is weaker on those seeds. On CIFAR-100, 6
+of 19 memory-versus-ResNet cells have a 90% CI above zero (+0.35 to +0.73 pp), but none survives a Holm adjustment.
+Yet the trained networks depend strongly on the memory: switching off the read at all blocks costs 21.6–77.1 pp of
+validation accuracy, and mixing memories across images costs up to 82.8 pp. The learned coefficients converge to the same
+per-block pattern across seeds; in the last CIFAR-100 stage they turn the memory into a direct shortcut from earlier block
+inputs. Replacing blocks by 1×1 linear maps with a memory shortcut is never better than with an identity shortcut, and
+memory costs latency. Compared with an earlier implementation that read the updated memory, the corrected read moves
+the CIFAR-100 cells up by up to 0.6 pp, makes the linear-replacement variants worse, and strengthens reliance. We read the
+
+results as no reliable gain in accuracy, together
+with a clear demonstration that functional
+reliance on a mechanism is not evidence that it
+helps.
+
+1. Introduction
+Residual networks pass each block's input directly to its output
+through an identity shortcut [1]. Each block therefore sees only
+its immediate input; information from earlier blocks reaches it
+only through that chain of additions. Several architectures reuse
+earlier features more directly: dense connections concatenate all
+earlier feature maps [2], layer aggregation merges them [3,4],
+and momentum-style residual networks keep a velocity state
+across depth [5]. These designs show that a state carried across
+depth can be useful, but they change capacity, width or
+computation at the same time, so it is hard to tell whether the
+history itself is what helps.
+We test this question in a deliberately narrow form. A single
+extra tensor M, of the same shape as the block input, is carried
+along the depth of one stage within one image. It is not a cache
+across images or batches. Each block writes its input into M at
+rate η and reads a mixture of its input and M as its shortcut with
+strength β. With β = 0 the network is exactly a ResNet, so the
+memory adds no parameters (fixed version) or two scalars per
+block (learned version) and no convolutions. Any accuracy
+difference can then be attributed to the use of history in the
+shortcut.
+We ask three questions: (Q1) Does depth memory improve test
+accuracy at equal parameters and training budget, and does the
+answer change with batch size, dataset or depth? (Q2) Do
+trained networks actually use the memory, and what do the
+learned coefficients look like? (Q3) Does memory help when
+blocks are made cheaper, i.e. when convolutional blocks are
+replaced by linear maps?
+Contributions. (i) A controlled comparison with paired seeds, a
+two-skip control and equivalence tests (TOST) instead of "not
+significant". (ii) Intervention tests (bypass, reset, freeze, shuffle)
+at the selected checkpoint, which separate reliance from benefit.
+(iii) A reproducible learned coefficient pattern and its test as a
+fixed design. (iv) A correction: early runs read the updated
+memory; all main results here come from a full rerun with the
+intended read of the previous memory (Section 3.4).
+
+2. Related work
+Skip connections and feature reuse. Highway networks gate a
+learned mix of transformed and carried input [6]; ResNets fix
+the carry to the identity [1,7]. DenseNet [2] and deep layer
+
+Reading draft, built 2026-12-16 from depth_memory_study phase-4 results — 1
+
+aggregation [3] reuse all earlier features, at the cost of more
+channels or aggregation nodes. Recurrent layer aggregation
+(RLA) [4] keeps a small recurrent hidden state along depth and
+is the closest design to ours; unlike RLA our state has no
+learned transition and no extra channels, so that it isolates the
+effect of history in the shortcut.
+Residual networks as iterative or dynamical systems.
+ResNets have been read as unrolled iterative estimation [8], as
+discretised ODEs [9] and, with a velocity term, as momentum
+systems [5]. Our write/read rule is a first-order low-pass filter
+along depth, a special case of these views.
+Lesion and intervention studies. Veit et al. [10] showed that
+deleting single residual blocks at test time hurts little, which
+they read as ensemble-like behaviour. We use the same kind of
+test-time interventions on the memory path, and add a shuffle
+control across images, because a large drop under intervention
+can come from distribution shift alone.
+Equivalence testing. Small architecture changes often give
+differences inside seed noise. Two one-sided tests (TOST)
+[11,12] allow us to say that a difference is within a margin
+rather than only that it is not significant.
+
+Interventions. At the selected checkpoint, on a fixed
+1,024-image validation subset, without retraining: bypass read
+(β = 0, still write), reset (replace incoming memory by x), freeze
+write (η = 0) and shuffle (roll memories across images within
+the batch), at single blocks or at all eligible blocks.
+Equivalence. Paired same-seed differences against ResNet;
+TOST with margin ±0.5 pp and α = 0.05 (90% CI). A cell is
+equivalent if the CI lies inside the margin, different if it excludes
+zero (and is not equivalent), otherwise inconclusive.
+3.4 Correction of the read
+The first three phases of this study (Sept.–Nov.) read the
+updated memory, S = (1−β)x + βMl = x + β(1−η)(Ml−1 − x).
+This is the intended model with read strength β(1−η); the fixed
+model therefore read at 0.25, not 0.5. All memory runs (60 core,
+80 replacement, 15 pattern, 26 depth) were rerun with the
+intended read; non-memory runs are unchanged and reused. All
+numbers below are from the rerun; Section 5 compares the two
+reads.
+
+4. Results
+4.1 Accuracy (Q1)
+Table 1. Test accuracy (%) of ResNet-32-size models, mean ± sample SD
+over five seeds, best-validation checkpoint.
+
+3. Method
+3.1 Depth memory block
+Let x be the input of an eligible residual block l, F(x) its
+two-convolution residual branch with batch normalisation, and
+Ml−1 the memory written by the previous block. The block
+computes
+Ml = (1 − ηl) Ml−1 + ηl x
+Sl = (1 − βl) x + βl Ml−1
+
+(write)
+(read)
+
+xl+1 = ReLU( F(x) + Sl ).
+
+β = 0 recovers the standard ResNet block. β = 1 and ηl−1 = 1
+gives a shortcut from the input of the previous block, xl−1; β < 0
+extrapolates away from history (S = 2x − M at β = −1). Old
+contributions decay by a factor (1 − η) per block. At each stage
+entry (blocks 0, 5, 10 of ResNet-32) the network uses a standard
+projection block P(x) and memory is reset to that projected
+input, so memory lives within one resolution stage and needs no
+learned projection. Gradients flow through the memory path.
+The learned version uses η = sigmoid(·), β = tanh(·), one pair
+per non-entry block, initialised at η = 0.5, β = 0.1 and excluded
+from weight decay. The η of the last block in each stage is never
+read and stays at its initial value, which serves as a sanity check.
+
+Data/batc
+Plain
+h
+C10/16
+70.20±13.05
+C10/32
+86.01±1.08
+C10/128
+89.54±0.27
+C100/16
+26.47±9.45
+C100/32
+51.19±3.81
+C100/128 63.10±0.76
+
+ResNet
+
+Two-skip
+
+Mem-fixed
+
+Mem-learn.
+
+90.42±0.38
+91.73±0.10
+92.76±0.11
+66.82±0.47
+69.38±0.41
+69.40±0.21
+
+90.40±0.29
+91.68±0.43
+92.63±0.15
+66.93±0.51
+69.48±0.25
+69.16±0.37
+
+90.68±0.32
+91.84±0.35
+92.71±0.14
+66.31±0.38
+69.33±0.18
+69.43±0.44
+
+90.23±0.23
+91.89±0.25
+92.72±0.20
+66.64±0.98
+69.73±0.22
+69.76±0.40
+
+Table 1 and Fig. 1 give the core result. Both memory versions
+are within 0.5 pp of ResNet in every cell, and the seed SD is
+0.1–1.0 pp. The largest mean differences are +0.36 pp
+(CIFAR-100, learned, batch 128) and -0.51 pp (CIFAR-100,
+fixed, batch 16). The two-skip control behaves like the memory
+models. The plain network loses 3–40 pp, increasingly at small
+batch, which confirms that shortcuts themselves matter in this
+setting. What the shortcut carries beyond the current input
+changes accuracy by at most a few tenths of a point; the two
+cells whose 90% CI excludes zero go in opposite directions on
+CIFAR-100 (learned, batch 32: +0.35 pp; fixed, batch 16: -0.51
+pp).
+
+3.2 Compared models
+plain: same convolutions, no shortcuts. resnet: standard
+post-activation CIFAR ResNet [1]. two_skip: shortcut (x +
+xl−1)/2, an equal-weight two-step history without a learned rate.
+memory_fixed: η = β = 0.5. memory_learned: per-block η, β.
+Shared tensors are initialised identically across variants for a
+given seed. Fixed memory has exactly ResNet's parameter
+count; learned memory adds 24 scalars.
+3.3 Training and evaluation
+CIFAR-10 and CIFAR-100; a fixed class-stratified 45k/5k
+train/validation split; random crop with 4-pixel padding and
+horizontal flip. SGD with momentum 0.9, weight decay 5·10−4,
+learning rate 0.1 with a cosine schedule over 100 epochs, FP32.
+Training batches 16, 32 and 128 share the same learning rate
+and epochs, so they test the combined effect of batch size under
+one schedule. Seeds 0, 4, 42, 56, 104 are paired across methods.
+The checkpoint with the best validation accuracy is evaluated
+once on the 10k test set; test accuracy is never used to select a
+model. Depth: CIFAR-100, batch 128, ResNet-62 and
+ResNet-110 (10 and 18 blocks per stage).
+
+Fig. 1. Paired test-accuracy difference to ResNet (same seed). Dots:
+seeds; markers: mean ± SD. Grey band: ±0.5 pp equivalence margin.
+
+Depth. If history matters more when a stage has more blocks,
+the gap should grow with depth (Fig. 2). At ResNet-62 both
+memory versions are slightly above ResNet (+0.42 and +0.56
+pp), but at ResNet-110 the fixed version is at +0.08 pp (SD
+0.82) and the learned version below ResNet (-0.44 pp, n = 5).
+There is no consistent trend with depth.
+
+Reading draft, built 2026-12-16 from depth_memory_study phase-4 results — 2
+
+Fig. 2. CIFAR-100 test accuracy (mean ± SD, five seeds unless stated in
+text) at three depths, batch 128.
+
+Learned pattern as a fixed design. We fixed each block's (η,
+β) to the seed mean of the learned CIFAR-100 batch-128 runs,
+ramped in linearly over the first 20 epochs (without the ramp, β
+= −1 in several consecutive blocks makes activations grow and
+training fails), and trained on five new seeds (1, 2, 3, 5, 7). The
+fixed pattern reached 69.89% against 69.16% for ResNet (+0.73
+± 0.28 pp), and the pattern in the last stage only reached +0.66
+pp. Learned memory on the same new seeds gave +0.54 pp.
+These are the most favourable cells for memory in the study.
+Note, however, that the ResNet baseline on these seeds
+(69.16%) is lower than on the core seeds (69.40%), while the
+memory models are at the same level as before.
+Equivalence. Over the 19 memory-versus-ResNet cells of the
+core, pattern and depth studies, TOST gives 6 equivalent, 7
+different and 6 inconclusive (margin ±0.5 pp, 90% CI). The
+"different" cells are core cifar100 b16 memory_fixed (-0.51 pp);
+core cifar100 b32 memory_learned (+0.35 pp); pattern cifar100
+b128 memory_learned (+0.54 pp); pattern cifar100 b128
+memory_pattern (+0.73 pp); pattern cifar100 b128
+memory_pattern_stage3 (+0.66 pp); ResNet-62 cifar100 b128
+memory_fixed (+0.42 pp); ResNet-62 cifar100 b128
+memory_learned (+0.56 pp). With the 90% CI, 6 cells lie above
+zero and 1 below; their two-sided unadjusted p-values are 0.004,
+0.006, 0.031, 0.038, 0.053, 0.064, 0.085, and after a Holm
+adjustment over all 19 cells none remains below 0.05 (smallest
+adjusted p = 0.08).
+
+Fig. 3. Validation-accuracy change when the memory is altered at all
+eligible blocks of trained ResNet-32 models (mean ± SD over seeds). F/L:
+fixed/learned; number: training batch. Reset equals bypass and is not
+shown.
+
+These drops show that the networks have co-adapted to the
+memory: their weights expect the shortcut to contain history.
+They do not show that history is useful, since a ResNet trained
+without memory reaches the same accuracy (Section 4.1). The
+shuffle control is the strongest test and also the one most
+exposed to distribution shift.
+Learned coefficients. The per-block η and β converge to the
+same values across seeds (Fig. 4). In both datasets the first
+non-entry block of stage 2 learns β ≈ -0.76 (CIFAR-100) / -0.86
+(CIFAR-10), i.e. it subtracts the history from its shortcut. The
+last stage differs between datasets. On CIFAR-100 blocks
+11–12 learn negative β (-0.67, -0.99) with small η (0.13, 0.30),
+so their shortcut approaches S ≈ 2x − M (high-pass), and block
+13 learns η → 1.00, β → 1.00, after which block 14 reads β =
+1.00: block 14's shortcut is then exactly the input of block 13.
+On CIFAR-10 the last stage learns positive β (0.33 to 0.87) and
+η ≈ 0.67–0.82, i.e. a short, recent history. The η of the last block
+of each stage stays at 0.50 with zero spread, as expected for a
+value that is never read.
+
+4.2 Reliance on memory (Q2)
+Fig. 3 shows the effect of switching memory off at all eligible
+blocks at test time. Every trained memory model depends on it:
+bypassing the read costs 21.6 to 77.1 pp, freezing the write costs
+a similar amount, and shuffling memories across images drives
+accuracy to near chance (66.3 to 82.8 pp). At all blocks, reset
+has exactly the effect of bypass, because a memory reset to the
+current input gives S = x. At a single block, bypass and freeze
+cost little (median 0.7 and 0.4 pp), so dependence on the read is
+spread over depth; shuffling a single block's memory already
+costs a median 35.4 pp.
+
+Fig. 4. Learned write rate η and read strength β per block at the selected
+checkpoint (ResNet-32, batch 128, mean ± SD over five seeds).
+
+4.3 Linear block replacements (Q3)
+If memory carries useful information, it might help most when
+blocks lose capacity. Starting from the best checkpoints of the
+trained ResNet-32 models (batch 128), we replaced 25% or 50%
+of the non-entry blocks (blocks 5, 10, 15 or 3, 5, 8, 10, 13, 15,
+1-based) by a bias-free 1×1 convolution A initialised at zero,
+and fine-tuned the whole network for 30 epochs (LR 0.01,
+cosine). Full-network controls received the same fine-tuning.
+
+Reading draft, built 2026-12-16 from depth_memory_study phase-4 results — 3
+
+Table 2. Test accuracy (%) after replacing 25% / 50% of blocks by linear
+maps and fine-tuning (mean ± SD, five seeds). S is the memory shortcut
+of Section 3.1.
+Variant (replaced block)
+ReLU(Ax + x)
+ReLU(Ax)
+ReLU(Ax + S), fixed
+ReLU(Ax + S), learned
+ReLU(S), learned
+Full model controls (0%)
+ResNet parent
+Mem-fixed parent
+Mem-learned parent
+
+C-10 25%
+92.52±0.13
+92.56±0.15
+92.35±0.21
+92.44±0.15
+92.11±0.28
+93.01±0.14
+92.80±0.20
+92.75±0.27
+
+C-10 50%
+91.98±0.16
+91.92±0.13
+91.95±0.26
+91.57±0.28
+90.56±1.13
+
+C-100 25%
+68.23±0.13
+68.32±0.21
+67.95±0.54
+67.81±0.59
+67.66±0.58
+
+C-100 50%
+67.55±0.31
+67.36±0.43
+66.51±0.29
+66.00±0.29
+65.71±0.68
+
+69.08±0.41
+69.04±0.52
+69.40±0.26
+
+Replacement models reach 90.6–92.6% on CIFAR-10 and
+65.7–68.3% on CIFAR-100, against 92.8–93.0% and
+69.0–69.4% for the full models. Memory shortcuts are never
+better than the identity shortcut: at 50% on CIFAR-100 the
+learned memory shortcut is -1.54 pp below it, and memory
+alone (no linear map) is the weakest variant. A linear block
+without any shortcut performs as well as with one, so once the
+branch is linear the shortcut adds nothing that A cannot
+represent.
+Cost. Memory adds element-wise operations that are not fused.
+On an idle RTX 2060 at batch 1, the fully convolutional
+fixed-memory model took 5.0 ms against 3.0 ms for ResNet at
+equal MACs (earlier read; the operations are the same).
+Removing convolutions with memory therefore did not save
+time.
+
+5. Discussion
+Reliance is not benefit. The study separates two claims that are
+often merged. The intervention results show that networks
+trained with memory need it: removing it destroys accuracy.
+The accuracy results show that networks trained without it do
+just as well. A trained network adapts its weights to whatever its
+shortcut contains, so dependence is to be expected and is not
+evidence of usefulness. The same reasoning applies to any
+added mechanism probed by ablation at test time only.
+What the coefficients mean. The reproducible pattern
+(negative β at the first block of stage 2, high-pass then
+skip-one-block shortcut in the last CIFAR-100 stage) shows that
+the optimiser exploits the extra freedom consistently. When the
+pattern is fixed and trained from scratch it reaches the same
+accuracy as learned memory. The pattern is therefore a stable
+reparameterisation of the shortcut, not a source of extra
+accuracy that learning would have to find.
+Comparison with the earlier read. The runs with the updated
+read (Sept.–Nov.) and the rerun agree on reliance and on most
+of the coefficient pattern, but not fully on accuracy. Core
+ResNet-32 cells move little (mean |∆| 0.14 → 0.19 pp), except
+CIFAR-100 learned memory at batch 32 (+0.09 → +0.35 pp)
+and batch 128 (+0.07 → +0.36) and fixed memory at batch 16
+(-0.06 → -0.51). The CIFAR-100 pattern and ResNet-62 cells
+move up: fixed pattern +0.14 → +0.73 pp, ResNet-62 learned
+-0.03 (three seeds) → +0.56 pp. The linear-replacement variants
+move the other way: against the identity-shortcut replacement,
+their differences range from +0.16 to -0.28 pp with the earlier
+read and from -0.03 to -1.84 pp with the corrected one. Reliance
+increases (bypass −22 to −77 pp instead of −11 to −62 pp). In
+the last CIFAR-100 stage the earlier read learned β → −1, η →
+0 at all four blocks 11–14; the corrected read keeps the
+high-pass form only at blocks 11–12 and turns blocks 13–14
+into a shortcut from the input of block 13 (η → 1, β → 1).
+Under the earlier read the last block's η was read and moved
+away from 0.5; under the corrected read it stays at 0.50, as it
+should. The read change therefore matters for the details, and
+the accuracy conclusion rests on the corrected runs.
+
+Limitations. Two small CIFAR datasets and one family of
+backbones; one learning-rate schedule shared across batch sizes;
+five seeds, which only resolves differences of about ±0.5 pp;
+depth only on CIFAR-100 at batch 128; no ImageNet-scale test;
+the scalar (not per-channel) coefficients may be too weak a form
+of memory; and interventions measure reliance on validation
+images, not causal use of specific features. Test accuracy is
+reported for every candidate; no candidate was chosen by it.
+
+6. Conclusion
+A within-image depth memory in the shortcut of a residual
+network, with no extra convolutions, does not reliably change
+accuracy on CIFAR-10 or CIFAR-100 at three batch sizes and
+three depths: the small CIFAR-100 gains (+0.35 to +0.73 pp) do
+not survive a multiplicity adjustment and are absent at
+ResNet-110, and memory does not help linearised blocks.
+Trained networks nevertheless rely heavily on the memory and
+learn a reproducible coefficient pattern that reduces, in the last
+stage, to a shortcut from an earlier block. The practical lesson is
+a methodological one: test-time ablation of a component shows
+reliance, and only matched comparisons with equivalence tests
+can show benefit. Possible next steps are per-channel or
+input-dependent coefficients, larger datasets, and retrained
+no-history controls with matched capacity.
+
+References
+[1] K. He, X. Zhang, S. Ren, J. Sun, "Deep residual learning for image
+recognition," CVPR 2016.
+[2] G. Huang, Z. Liu, L. van der Maaten, K. Q. Weinberger, "Densely
+connected convolutional networks," CVPR 2017.
+[3] F. Yu, D. Wang, E. Shelhamer, T. Darrell, "Deep layer aggregation,"
+CVPR 2018.
+[4] J. Zhao, Y. Fang, G. Li, "Recurrence along depth: Deep convolutional
+neural networks with recurrent layer aggregation," NeurIPS 2021.
+[5] M. E. Sander, P. Ablin, M. Blondel, G. Peyré, "Momentum residual
+neural networks," ICML 2021.
+[6] R. K. Srivastava, K. Greff, J. Schmidhuber, "Training very deep
+networks," NeurIPS 2015.
+[7] K. He, X. Zhang, S. Ren, J. Sun, "Identity mappings in deep residual
+networks," ECCV 2016.
+[8] K. Greff, R. K. Srivastava, J. Schmidhuber, "Highway and residual
+networks learn unrolled iterative estimation," ICLR 2017.
+[9] R. T. Q. Chen, Y. Rubanova, J. Bettencourt, D. Duvenaud, "Neural
+ordinary differential equations," NeurIPS 2018.
+[10] A. Veit, M. Wilber, S. Belongie, "Residual networks behave like
+ensembles of relatively shallow networks," NeurIPS 2016.
+[11] D. J. Schuirmann, "A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability," J. Pharmacokinet. Biopharm. 15, 1987.
+[12] D. Lakens, "Equivalence tests: A practical primer for t tests,
+correlations, and meta-analyses," Soc. Psychol. Personal. Sci. 8, 2017.
+
+Reading draft, built 2026-12-16 from depth_memory_study phase-4 results — 4
+
+

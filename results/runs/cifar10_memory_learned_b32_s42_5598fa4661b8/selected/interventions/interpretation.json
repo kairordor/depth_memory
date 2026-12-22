@@ -1,0 +1,9 @@
+{
+  "scope": "fixed held-out validation subset, not test; no retraining; paired per-example losses supplied",
+  "bypass_read": "beta=0 at selected blocks; stored update still proceeds",
+  "reset": "incoming memory replaced by current x; removes prior history and affects later states",
+  "freeze_write": "eta=0 at selected blocks",
+  "shuffle": "roll incoming memory across examples within fixed eval batches; distribution-shift control, not proof of semantic memory",
+  "all_blocks": "block=-1 applies intervention at every eligible block",
+  "caution": "beta=0/eta=1 controls should show null effects; interventions may create out-of-distribution states; positive/negative numerical updates are not semantic additions/retractions"
+}

@@ -1,0 +1,42 @@
+{
+  "time": "2026-11-01T16:26:09+0900",
+  "argv": [
+    "depth_study.py",
+    "--suite",
+    "core",
+    "--run",
+    "--blocks-per-stage",
+    "10",
+    "--output",
+    "results_depth_b10",
+    "--data",
+    "/home/jem/jem/data",
+    "--datasets",
+    "cifar100",
+    "--batches",
+    "128",
+    "--resume",
+    "--retry-failed",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "4656f44353c295155c3b75020a3e59b645f77b489e996a40c670a7387638b29d",
+  "run_count": 15,
+  "run_ids": [
+    "cifar100_resnet_b128_s0_5cbb0965f1c9",
+    "cifar100_resnet_b128_s4_50befbd1967e",
+    "cifar100_resnet_b128_s42_f98aa46c2c91",
+    "cifar100_resnet_b128_s56_057066d35cd9",
+    "cifar100_resnet_b128_s104_09bb01556769",
+    "cifar100_memory_fixed_b128_s0_c388cc35ce16",
+    "cifar100_memory_fixed_b128_s4_5ea851aa45ec",
+    "cifar100_memory_fixed_b128_s42_6c96beb46f2b",
+    "cifar100_memory_fixed_b128_s56_9a1bceeff883",
+    "cifar100_memory_fixed_b128_s104_d2ae6d5d776c",
+    "cifar100_memory_learned_b128_s0_18db2c9a819a",
+    "cifar100_memory_learned_b128_s4_c94144c50300",
+    "cifar100_memory_learned_b128_s42_f1af191b746d",
+    "cifar100_memory_learned_b128_s56_069554c26a7b",
+    "cifar100_memory_learned_b128_s104_dcfa5e0c0990"
+  ]
+}

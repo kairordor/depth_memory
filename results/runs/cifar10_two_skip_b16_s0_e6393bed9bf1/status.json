@@ -1,0 +1,9 @@
+{
+  "state": "completed",
+  "selected_epoch": 99,
+  "test": {
+    "loss": 0.29295515279769896,
+    "accuracy": 90.36,
+    "n": 10000
+  }
+}
