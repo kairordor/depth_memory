@@ -1,0 +1,5 @@
+EFFICIENCY DONE resnet
+EFFICIENCY DONE two_skip
+EFFICIENCY DONE memory_fixed
+EFFICIENCY DONE memory_learned
+EFFICIENCY TEST PASS: unchanged zero-skip output; skipped convolutions never execute; MACs decrease; stage transitions preserved; four models; measurements, predictions, tables, plots, resume and 650-run gate

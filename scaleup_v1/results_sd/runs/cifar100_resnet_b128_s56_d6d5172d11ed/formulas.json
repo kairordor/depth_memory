@@ -1,0 +1,17 @@
+{
+  "plain": "x_next = ReLU(F_l(x)); projection shortcuts are absent",
+  "resnet": "x_next = ReLU(F_l(x) + P_l(x))",
+  "two_skip": "x_next = ReLU(F_l(x) + (x + x_previous)/2); first block in each stage uses x only",
+  "memory_update": "M_l = (1-eta_l)*M_previous + eta_l*x_l",
+  "memory_shortcut": "S_l = (1-beta_l)*x_l + beta_l*M_l = x_l + beta_l*(M_l-x_l)",
+  "memory_read": "updated (default, all runs before Nov 25): S_l reads M_l as above, i.e. x_l + beta_l*(1-eta_l)*(M_previous-x_l). previous (--memory-read previous; configs carry memory_read): S_l = (1-beta_l)*x_l + beta_l*M_previous, read before the write; M_l still updated as above",
+  "memory_output": "x_next = ReLU(F_l(x_l) + S_l)",
+  "learnable": "eta_l = sigmoid(raw_eta_l); beta_l = tanh(raw_beta_l); separate scalars per eligible block",
+  "beta_param": "tanh (default, all runs before Dec 21): beta_l in (-1,1). sigmoid (--beta-param sigmoid; memory_learned configs carry beta_param): beta_l = sigmoid(raw_beta_l) in (0,1), S_l a convex mixture of x_l and memory, no extrapolation",
+  "initialization": "Stage-entry block uses standard projected skip; initialize memory/history with its projected input P_l(x), discarding previous-stage memory",
+  "negative_beta": "beta<0 extrapolates away from memory; NOT a convex mixture or guaranteed forgetting",
+  "lifetime": "Memory is per input and per forward pass, across depth only; never across images/batches.",
+  "gradient": "No detach in the trained memory path. Metrics are detached. Post-add ReLU gates derivatives.",
+  "scope": "Numerical attenuation/cancellation is not semantic forgetting. Correlation is not evidence of task usefulness.",
+  "stochastic_depth": "Training only, eligible blocks: r_l <- r_l * b / s_l, b ~ Bernoulli(s_l) per sample, s_l = 1 - (k/N)(1 - 0.5) for the k-th of N eligible blocks; evaluation uses r_l unscaled. Dropped sample: out = ReLU(S_l), memory still written."
+}

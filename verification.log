@@ -1,0 +1,12 @@
+SELF-TEST PASS: formulas, ResNet limits, gradients, interventions, CPU checkpoint continuation
+synthetic {"epoch": 1, "train_loss": 2.4237812757492065, "train_accuracy": 0.0, "validation_loss": 2.4169763326644897, "validation_accuracy": 0.0, "lr": 0.1, "train_seconds": 0.03808135725557804, "best_epoch": 1, "best_validation_accuracy": 0.0}
+synthetic {"epoch": 2, "train_loss": 2.3243521749973297, "train_accuracy": 12.5, "validation_loss": 2.4170244932174683, "validation_accuracy": 25.0, "lr": 0.05, "train_seconds": 0.036491064354777336, "best_epoch": 2, "best_validation_accuracy": 25.0}
+DONE synthetic {'loss': 2.2601473331451416, 'accuracy': 0.0, 'n': 8}
+RESUME synthetic epoch 1 batch 2
+synthetic {"epoch": 1, "train_loss": 2.4237812757492065, "train_accuracy": 0.0, "validation_loss": 2.4169763326644897, "validation_accuracy": 0.0, "lr": 0.1, "train_seconds": 0.036354124546051025, "best_epoch": 1, "best_validation_accuracy": 0.0}
+synthetic {"epoch": 2, "train_loss": 2.3243521749973297, "train_accuracy": 12.5, "validation_loss": 2.4170244932174683, "validation_accuracy": 25.0, "lr": 0.05, "train_seconds": 0.03699813596904278, "best_epoch": 2, "best_validation_accuracy": 25.0}
+DONE synthetic {'loss': 2.2601473331451416, 'accuracy': 0.0, 'n': 8}
+Summary: 1 completed runs; /tmp/tmpf90yltyt/resumed/summary
+Summary: 1 completed runs; /tmp/tmpf90yltyt/resumed/summary
+Plots: /tmp/tmpf90yltyt/resumed/plots
+INTEGRATION PASS: mid-epoch resume is bitwise equal, final evaluation, diagnostics, interventions, summaries, all five methods

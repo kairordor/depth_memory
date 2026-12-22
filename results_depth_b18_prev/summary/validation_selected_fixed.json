@@ -1,0 +1,22 @@
+{
+  "note": "Provisional until the planned sweep finishes; only candidates with the maximum completed seed count are compared. A final independent confirmation is recommended.",
+  "choices": [
+    {
+      "dataset": "cifar100",
+      "method": "memory_fixed",
+      "batch_size": 128,
+      "eta": 0.5,
+      "beta": 0.5,
+      "n": 5,
+      "seeds": "0,104,42,4,56",
+      "test_accuracy_mean": 72.462,
+      "test_accuracy_sample_sd": 0.5738205294340698,
+      "test_loss_mean": 1.2435124306488037,
+      "test_loss_sample_sd": 0.022537320432330137,
+      "validation_accuracy_mean": 72.676,
+      "validation_accuracy_sample_sd": 0.511546674312321,
+      "elapsed_seconds_mean": 10416.733807142824,
+      "elapsed_seconds_sample_sd": 4979.653489730758
+    }
+  ]
+}

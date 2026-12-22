@@ -1,0 +1,62 @@
+{
+  "formulas": {
+    "plain": "x_next = ReLU(F_l(x)); projection shortcuts are absent",
+    "resnet": "x_next = ReLU(F_l(x) + P_l(x))",
+    "two_skip": "x_next = ReLU(F_l(x) + (x + x_previous)/2); first block in each stage uses x only",
+    "memory_update": "M_l = (1-eta_l)*M_previous + eta_l*x_l",
+    "memory_shortcut": "S_l = (1-beta_l)*x_l + beta_l*M_l = x_l + beta_l*(M_l-x_l)",
+    "memory_read": "updated (default, all runs before Nov 25): S_l reads M_l as above, i.e. x_l + beta_l*(1-eta_l)*(M_previous-x_l). previous (--memory-read previous; configs carry memory_read): S_l = (1-beta_l)*x_l + beta_l*M_previous, read before the write; M_l still updated as above",
+    "memory_output": "x_next = ReLU(F_l(x_l) + S_l)",
+    "learnable": "eta_l = sigmoid(raw_eta_l); beta_l = tanh(raw_beta_l); separate scalars per eligible block",
+    "beta_param": "tanh (default, all runs before Dec 21): beta_l in (-1,1). sigmoid (--beta-param sigmoid; memory_learned configs carry beta_param): beta_l = sigmoid(raw_beta_l) in (0,1), S_l a convex mixture of x_l and memory, no extrapolation",
+    "initialization": "Stage-entry block uses standard projected skip; initialize memory/history with its projected input P_l(x), discarding previous-stage memory",
+    "negative_beta": "beta<0 extrapolates away from memory; NOT a convex mixture or guaranteed forgetting",
+    "lifetime": "Memory is per input and per forward pass, across depth only; never across images/batches.",
+    "gradient": "No detach in the trained memory path. Metrics are detached. Post-add ReLU gates derivatives.",
+    "scope": "Numerical attenuation/cancellation is not semantic forgetting. Correlation is not evidence of task usefulness."
+  },
+  "runs": [
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "skip_training": {
+        "variant": "sdprot",
+        "q_gate": 0.0,
+        "q_rand": 0.3625,
+        "smooth": 0.0,
+        "protected": "last eligible block of each stage",
+        "scaling": "none (train as deployed)",
+        "gate": "ema: ||x-E||/||x||, E reset to projected entry input, E<-E/2+x/2; batch quantile in training",
+        "smooth_pairs": "consecutive unprotected eligible blocks within a stage"
+      },
+      "method": "resnet",
+      "dataset": "cifar10",
+      "batch_size": 128,
+      "eta": null,
+      "beta": null,
+      "seed": 104,
+      "run_id": "cifar10_resnet_b128_s104_a6c5ec26db12"
+    }
+  ],
+  "run_count": 1
+}

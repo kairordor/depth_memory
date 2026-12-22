@@ -1,0 +1,28 @@
+{
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "torch": "2.5.1+cu121",
+  "torchvision": "0.20.1+cu121",
+  "numpy": "2.5.0",
+  "device": "cuda",
+  "cuda": "12.1",
+  "cudnn": 90100,
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "source_sha256": "fa24d96d014411ca2abe319fbdecdbb28cea0e1fd5a6b2b7f573fecf84c0ce1e",
+  "argv": [
+    "depth_memory_experiment.py",
+    "--run",
+    "--suite",
+    "core",
+    "--output",
+    "results_prev",
+    "--data",
+    "/home/jem/jem/data",
+    "--workers",
+    "0",
+    "--resume",
+    "--retry-failed",
+    "--memory-read",
+    "previous"
+  ]
+}

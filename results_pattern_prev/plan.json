@@ -1,0 +1,1369 @@
+{
+  "formulas": {
+    "plain": "x_next = ReLU(F_l(x)); projection shortcuts are absent",
+    "resnet": "x_next = ReLU(F_l(x) + P_l(x))",
+    "two_skip": "x_next = ReLU(F_l(x) + (x + x_previous)/2); first block in each stage uses x only",
+    "memory_update": "M_l = (1-eta_l)*M_previous + eta_l*x_l",
+    "memory_shortcut": "S_l = (1-beta_l)*x_l + beta_l*M_l = x_l + beta_l*(M_l-x_l)",
+    "memory_read": "updated (default, all runs before Nov 25): S_l reads M_l as above, i.e. x_l + beta_l*(1-eta_l)*(M_previous-x_l). previous (--memory-read previous; configs carry memory_read): S_l = (1-beta_l)*x_l + beta_l*M_previous, read before the write; M_l still updated as above",
+    "memory_output": "x_next = ReLU(F_l(x_l) + S_l)",
+    "learnable": "eta_l = sigmoid(raw_eta_l); beta_l = tanh(raw_beta_l); separate scalars per eligible block",
+    "initialization": "Stage-entry block uses standard projected skip; initialize memory/history with its projected input P_l(x), discarding previous-stage memory",
+    "negative_beta": "beta<0 extrapolates away from memory; NOT a convex mixture or guaranteed forgetting",
+    "lifetime": "Memory is per input and per forward pass, across depth only; never across images/batches.",
+    "gradient": "No detach in the trained memory path. Metrics are detached. Post-add ReLU gates derivatives.",
+    "scope": "Numerical attenuation/cancellation is not semantic forgetting. Correlation is not evidence of task usefulness.",
+    "memory_pattern": "Fixed per-block (eta_l,beta_l) = seed-mean learned values of core memory_learned b128 runs; otherwise memory_fixed equations",
+    "memory_pattern_stage3": "Pattern in final stage only; other eligible blocks beta=0 (S=x)",
+    "pattern_note": "CIFAR-100 learned pattern drives final-stage S toward 2x-M (eta->0, beta->-1)",
+    "pattern_ramp": "coef(epoch)=init+min(1,epoch/ramp_epochs)*(target-init), epoch zero-based, constant within an epoch"
+  },
+  "runs": [
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "method": "resnet",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 1,
+      "eta": null,
+      "beta": null,
+      "run_id": "cifar100_resnet_b128_s1_7aa2006de87c"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "method": "resnet",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 2,
+      "eta": null,
+      "beta": null,
+      "run_id": "cifar100_resnet_b128_s2_af7a10061478"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "method": "resnet",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 3,
+      "eta": null,
+      "beta": null,
+      "run_id": "cifar100_resnet_b128_s3_78629c4249a4"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "method": "resnet",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 5,
+      "eta": null,
+      "beta": null,
+      "run_id": "cifar100_resnet_b128_s5_b75e6261d24c"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "method": "resnet",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 7,
+      "eta": null,
+      "beta": null,
+      "run_id": "cifar100_resnet_b128_s7_de862d172b3e"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_learned",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 1,
+      "eta": 0.5,
+      "beta": 0.1,
+      "run_id": "cifar100_memory_learned_b128_s1_7e88022672f3"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_learned",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 2,
+      "eta": 0.5,
+      "beta": 0.1,
+      "run_id": "cifar100_memory_learned_b128_s2_965050625722"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_learned",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 3,
+      "eta": 0.5,
+      "beta": 0.1,
+      "run_id": "cifar100_memory_learned_b128_s3_541a6c433ca5"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_learned",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 5,
+      "eta": 0.5,
+      "beta": 0.1,
+      "run_id": "cifar100_memory_learned_b128_s5_c0f32a2011cf"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_learned",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 7,
+      "eta": 0.5,
+      "beta": 0.1,
+      "run_id": "cifar100_memory_learned_b128_s7_8e8baeac85d0"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 1,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_b128_s1_dc3c3ddf5ff4"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 2,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_b128_s2_4574ec2c9a66"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 3,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_b128_s3_6369655829a2"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 5,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_b128_s5_01f2c512c482"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 7,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_b128_s7_339618f572d2"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern_stage3",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 1,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_stage3_b128_s1_4ea9c0169648"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern_stage3",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 2,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_stage3_b128_s2_dd0b87194928"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern_stage3",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 3,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_stage3_b128_s3_0519579a307f"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern_stage3",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 5,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_stage3_b128_s5_8d515ee82d78"
+    },
+    {
+      "version": "1.0.0",
+      "epochs": 100,
+      "blocks_per_stage": 5,
+      "width": 16,
+      "lr": 0.1,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "val_size": 5000,
+      "split_seed": 20260929,
+      "eval_batch": 128,
+      "diagnostic_samples": 512,
+      "diagnostic_every": 10,
+      "gradient_samples": 32,
+      "intervention_samples": 1024,
+      "intervention_blocks": null,
+      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+      "bn": "running statistics; affine=True",
+      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+      "precision": "fp32, no AMP",
+      "optimizer": "SGD; no weight decay on scalar memory parameters",
+      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+      "memory_stage_policy": "reset to projected input of stage-entry block",
+      "memory_read": "previous",
+      "method": "memory_pattern_stage3",
+      "dataset": "cifar100",
+      "batch_size": 128,
+      "seed": 7,
+      "eta": null,
+      "beta": null,
+      "pattern": [
+        [
+          1,
+          0.57,
+          0.33
+        ],
+        [
+          2,
+          0.32,
+          0.1
+        ],
+        [
+          3,
+          0.35,
+          0.28
+        ],
+        [
+          4,
+          0.5,
+          0.94
+        ],
+        [
+          6,
+          0.56,
+          -0.76
+        ],
+        [
+          7,
+          0.43,
+          0.08
+        ],
+        [
+          8,
+          0.61,
+          0.7
+        ],
+        [
+          9,
+          0.5,
+          0.5
+        ],
+        [
+          11,
+          0.13,
+          -0.67
+        ],
+        [
+          12,
+          0.3,
+          -0.99
+        ],
+        [
+          13,
+          1.0,
+          1.0
+        ],
+        [
+          14,
+          0.5,
+          1.0
+        ]
+      ],
+      "ramp_epochs": 20,
+      "eta_init": 0.5,
+      "beta_init": 0.1,
+      "pattern_source": {
+        "root": "/mnt/hdd0/home/jem/experiments/depth_memory_study/results_prev",
+        "dataset": "cifar100",
+        "runs": 5,
+        "statistic": "seed mean, rounded 2dp"
+      },
+      "run_id": "cifar100_memory_pattern_stage3_b128_s7_87b3125037fe"
+    }
+  ],
+  "run_count": 20
+}

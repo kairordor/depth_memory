@@ -1,0 +1,18 @@
+{
+  "plain": "x_next = ReLU(F_l(x)); projection shortcuts are absent",
+  "resnet": "x_next = ReLU(F_l(x) + P_l(x))",
+  "two_skip": "x_next = ReLU(F_l(x) + (x + x_previous)/2); first block in each stage uses x only",
+  "memory_update": "M_l = (1-eta_l)*M_previous + eta_l*x_l",
+  "memory_shortcut": "S_l = (1-beta_l)*x_l + beta_l*M_l = x_l + beta_l*(M_l-x_l)",
+  "memory_output": "x_next = ReLU(F_l(x_l) + S_l)",
+  "learnable": "eta_l = sigmoid(raw_eta_l); beta_l = tanh(raw_beta_l); separate scalars per eligible block",
+  "initialization": "Stage-entry block uses standard projected skip; initialize memory/history with its projected input P_l(x), discarding previous-stage memory",
+  "negative_beta": "beta<0 extrapolates away from memory; NOT a convex mixture or guaranteed forgetting",
+  "lifetime": "Memory is per input and per forward pass, across depth only; never across images/batches.",
+  "gradient": "No detach in the trained memory path. Metrics are detached. Post-add ReLU gates derivatives.",
+  "scope": "Numerical attenuation/cancellation is not semantic forgetting. Correlation is not evidence of task usefulness.",
+  "memory_pattern": "Fixed per-block (eta_l,beta_l) = seed-mean learned values of core memory_learned b128 runs; otherwise memory_fixed equations",
+  "memory_pattern_stage3": "Pattern in final stage only; other eligible blocks beta=0 (S=x)",
+  "pattern_note": "CIFAR-100 learned pattern drives final-stage S toward 2x-M (eta->0, beta->-1)",
+  "pattern_ramp": "coef(epoch)=init+min(1,epoch/ramp_epochs)*(target-init), epoch zero-based, constant within an epoch"
+}

@@ -1,0 +1,91 @@
+EVALUATE start
+EVALUATE done 0.01 seconds
+synthetic {"epoch": 1, "train_loss": 2.31060653924942, "train_accuracy": 6.25, "validation_loss": 2.3088457584381104, "validation_accuracy": 0.0, "lr": 0.01, "train_seconds": 0.03449095040559769, "best_epoch": 1, "best_validation_accuracy": 0.0}
+EVALUATE start
+EVALUATE done 0.01 seconds
+synthetic {"epoch": 2, "train_loss": 2.3048640489578247, "train_accuracy": 12.5, "validation_loss": 2.3099663257598877, "validation_accuracy": 0.0, "lr": 0.005, "train_seconds": 0.03231378085911274, "best_epoch": 1, "best_validation_accuracy": 0.0}
+EVALUATE start
+EVALUATE done 0.02 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+DONE synthetic {'loss': 2.3049569527308145, 'accuracy': 8.333333333333334, 'n': 24}
+RESUME synthetic epoch 1 batch 2
+EVALUATE start
+EVALUATE done 0.01 seconds
+synthetic {"epoch": 1, "train_loss": 2.31060653924942, "train_accuracy": 6.25, "validation_loss": 2.3088457584381104, "validation_accuracy": 0.0, "lr": 0.01, "train_seconds": 0.03207769617438316, "best_epoch": 1, "best_validation_accuracy": 0.0}
+EVALUATE start
+EVALUATE done 0.01 seconds
+synthetic {"epoch": 2, "train_loss": 2.3048640489578247, "train_accuracy": 12.5, "validation_loss": 2.3099663257598877, "validation_accuracy": 0.0, "lr": 0.005, "train_seconds": 0.033588601276278496, "best_epoch": 1, "best_validation_accuracy": 0.0}
+EVALUATE start
+EVALUATE done 0.02 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+EVALUATE start
+EVALUATE done 0.0 seconds
+DONE synthetic {'loss': 2.3049569527308145, 'accuracy': 8.333333333333334, 'n': 24}
+Replacement completed 1
+BENCHMARK DONE synthetic
+Benchmarks and plots complete
+REPLACEMENT TEST PASS: 110-run plan, 7 variants, removal of old convolutions, zero initialization, gradients, unchanged full controls, bitwise resumed training, interventions, benchmark/plots and cancellation

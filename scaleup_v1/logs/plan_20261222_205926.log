@@ -1,0 +1,631 @@
+== plan Tue Dec 22 20:59:26 JST 2026
+14 MiB, 0 %
+/dev/sda        916G  827G   43G  96% /mnt/hdd0
+{
+  "run_count": 6,
+  "by_method": {
+    "resnet": 2,
+    "memory_fixed": 2,
+    "memory_learned": 2
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sd/plan.json"
+}
+{
+  "run_count": 2,
+  "by_method": {
+    "resnet": 2
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_aig/plan.json"
+}
+{
+  "run_count": 6,
+  "by_method": {
+    "resnet": 2,
+    "memory_fixed": 2,
+    "memory_learned": 2
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_shallow_b3/plan.json"
+}
+{
+  "run_count": 4,
+  "by_method": {
+    "lm_resnet": 2,
+    "momentum": 2
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_hist_b3/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 5,
+  "by_method": {
+    "resnet": 5
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_shallow_b3/plan.json"
+}
+{
+  "run_count": 15,
+  "by_method": {
+    "resnet": 5,
+    "memory_fixed": 5,
+    "memory_learned": 5
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sd/plan.json"
+}
+{
+  "run_count": 5,
+  "by_method": {
+    "resnet": 5
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_aig/plan.json"
+}
+{
+  "run_count": 15,
+  "by_method": {
+    "resnet": 5,
+    "memory_fixed": 5,
+    "memory_learned": 5
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_shallow_b3/plan.json"
+}
+{
+  "run_count": 10,
+  "by_method": {
+    "lm_resnet": 5,
+    "momentum": 5
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_hist_b3/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_sdprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_gatesd_smooth/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modprot/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_s/plan.json"
+}
+{
+  "run_count": 1,
+  "by_method": {
+    "resnet": 1
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_modhist_v/plan.json"
+}
+Reused 20 completed runs from results_prev in scaleup_v1/results_bounded (25 planned)
+{
+  "run_count": 5,
+  "by_method": {
+    "memory_learned": 5
+  },
+  "epochs_each": 100,
+  "plan": "scaleup_v1/results_bounded_b18/plan.json"
+}
+== plan finished Tue Dec 22 20:59:30 JST 2026

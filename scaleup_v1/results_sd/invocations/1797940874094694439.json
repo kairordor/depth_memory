@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-22T21:01:14+0900",
+  "argv": [
+    "compute_v1/sd_train.py",
+    "--suite",
+    "core",
+    "--output",
+    "scaleup_v1/results_sd",
+    "--data",
+    "/home/jem/jem/data",
+    "--datasets",
+    "cifar100",
+    "--seeds",
+    "56",
+    "104",
+    "--run",
+    "--batches",
+    "128",
+    "--memory-read",
+    "previous",
+    "--resume",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "e9deed80bff8b1be57ddd75e10cf6cb758499ff622fca42bf6e9cb93b7a68d52",
+  "run_count": 6,
+  "run_ids": [
+    "cifar100_resnet_b128_s56_d6d5172d11ed",
+    "cifar100_resnet_b128_s104_ae4a0afe3d77",
+    "cifar100_memory_fixed_b128_s56_720e4688d0c1",
+    "cifar100_memory_fixed_b128_s104_c247adaebed2",
+    "cifar100_memory_learned_b128_s56_ac73d43d0c84",
+    "cifar100_memory_learned_b128_s104_55d13cd8a8d8"
+  ]
+}
