@@ -1,0 +1,12 @@
+quantity,max_rel_error
+memory+SD dL/dx_1,2.4e-16
+memory dL/dM_seed,3.8e-16
+memory dL/d(raw eta),3.5e-16
+memory dL/d(raw beta),4.9e-16
+LM dL/dx_1,1.7e-16
+LM dL/dx_0(prev),3.5e-16
+LM dL/dk,2.9e-16
+Momentum dL/dx_1,1.4e-16
+AIG dL/dlogits (ST),1.4e-16
+BN dL/dz (batch stats),1.9e-16
+memory dL/d(eta_last) (must be 0),0.0e+00

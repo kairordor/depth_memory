@@ -1,0 +1,16 @@
+== summarize Mon Dec 21 13:32:52 JST 2026
+14 MiB, 5 %
+/dev/sda        916G  825G   45G  95% /mnt/hdd0
+30 checkpoints summarized -> compute_v1/results_gate/summary
+9 checkpoints summarized -> compute_v1/results_gate_sd/summary
+Traceback (most recent call last):
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/compute_v1/compare.py", line 68, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/compute_v1/compare.py", line 53, in main
+    roots=[r for r in [HERE/'results_shallow_b3',core] if (r/'runs').exists()];write(dest/'macs.csv',[x for r in roots for x in macs(r)])
+                                                                                                                                ^^^^^^^
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/compute_v1/compare.py", line 31, in macs
+    import depth_memory_experiment as e;e.load_dependencies();sys.path.insert(0,str(HERE));import gate_eval as g
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'depth_memory_experiment'

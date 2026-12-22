@@ -1,0 +1,4 @@
+arch,blocks_per_stage,conv_linear_macs,eligible_blocks,eligible_branch_macs,parameters
+ResNet-20,3,40818944,6,28311552,278324
+ResNet-32,5,69130496,12,56623104,472756
+ResNet-62,10,139909376,27,127401984,958836

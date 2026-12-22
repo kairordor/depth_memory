@@ -1,0 +1,29 @@
+{
+  "time": "2026-12-22T18:48:20+0900",
+  "argv": [
+    "compute_v3/skip_train_v3.py",
+    "--suite",
+    "core",
+    "--output",
+    "compute_v3/results_modhist_s",
+    "--data",
+    "/home/jem/jem/data",
+    "--seeds",
+    "42",
+    "--run",
+    "--datasets",
+    "cifar100",
+    "--batches",
+    "128",
+    "--memory-read",
+    "previous",
+    "--resume",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "d67867873b0a6092535bb099d1589e6ffe0d13189f49db574af60346eb607bcb",
+  "run_count": 1,
+  "run_ids": [
+    "cifar100_resnet_b128_s42_239d28175257"
+  ]
+}

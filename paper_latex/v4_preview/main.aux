@@ -1,0 +1,439 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{resnet,preact}
+\citation{dense}
+\citation{dla,rla}
+\citation{lm,mom}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\citation{highway}
+\citation{resnet}
+\citation{preact}
+\citation{wrn}
+\citation{dense}
+\citation{fractal}
+\citation{dla}
+\citation{rla}
+\citation{e,haber}
+\citation{haber,ruthotto}
+\citation{node}
+\citation{lm}
+\citation{mom}
+\citation{revnet}
+\citation{cohen}
+\citation{greff}
+\citation{jastrz}
+\citation{veit}
+\citation{sd}
+\citation{liao}
+\citation{morcos}
+\citation{roar}
+\citation{prune}
+\citation{bn}
+\citation{fixup}
+\citation{skipinit}
+\citation{rezero}
+\citation{shattered}
+\citation{condcomp}
+\citation{st}
+\citation{act}
+\citation{sact}
+\citation{branchy}
+\citation{msd}
+\citation{skipnet}
+\citation{aig}
+\citation{gumbel,concrete}
+\citation{blockdrop}
+\citation{survey}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:rw}{{2}{2}{Related work}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Shortcuts, gating and feature reuse}{2}{subsection.2.1}\protected@file@percent }
+\newlabel{sec:rw_reuse}{{2.1}{2}{Shortcuts, gating and feature reuse}{subsection.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Residual networks as dynamical systems and multistep schemes}{2}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:rw_ode}{{2.2}{2}{Residual networks as dynamical systems and multistep schemes}{subsection.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Iterative inference, ensembles and lesions}{2}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:rw_iter}{{2.3}{2}{Iterative inference, ensembles and lesions}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Ablation, reliance and benefit}{2}{subsection.2.4}\protected@file@percent }
+\newlabel{sec:rw_abl}{{2.4}{2}{Ablation, reliance and benefit}{subsection.2.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Normalisation and initialisation}{2}{subsection.2.5}\protected@file@percent }
+\newlabel{sec:rw_norm}{{2.5}{2}{Normalisation and initialisation}{subsection.2.5}{}}
+\citation{sd}
+\citation{layerdrop}
+\citation{layerskip}
+\citation{shortgpt}
+\citation{gromov}
+\citation{calm}
+\citation{mod}
+\citation{dlo}
+\citation{nag}
+\citation{smith1,smith2}
+\citation{goyal}
+\citation{keskar}
+\citation{shallue}
+\citation{masters}
+\citation{guo}
+\citation{bouthillier,picard}
+\citation{tost,lakens}
+\citation{holm}
+\citation{cifar}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Conditional computation along depth}{3}{subsection.2.6}\protected@file@percent }
+\newlabel{sec:rw_cond}{{2.6}{3}{Conditional computation along depth}{subsection.2.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.7}Stochastic depth and structured dropout}{3}{subsection.2.7}\protected@file@percent }
+\newlabel{sec:rw_sd}{{2.7}{3}{Stochastic depth and structured dropout}{subsection.2.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.8}Training-free layer skipping in language models}{3}{subsection.2.8}\protected@file@percent }
+\newlabel{sec:rw_llm}{{2.8}{3}{Training-free layer skipping in language models}{subsection.2.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.9}Batch size, generalisation and calibration}{3}{subsection.2.9}\protected@file@percent }
+\newlabel{sec:rw_batch}{{2.9}{3}{Batch size, generalisation and calibration}{subsection.2.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.10}Statistical practice}{3}{subsection.2.10}\protected@file@percent }
+\newlabel{sec:rw_stat}{{2.10}{3}{Statistical practice}{subsection.2.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Position of the study relative to prior work.}}{3}{table.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{tab:position}{{1}{3}{Position of the study relative to prior work}{table.caption.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Data, notation and architecture}{3}{section.3}\protected@file@percent }
+\newlabel{sec:setup}{{3}{3}{Data, notation and architecture}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Data and the input X}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:data}{{3.1}{3}{Data and the input X}{subsection.3.1}{}}
+\newlabel{eq:aug}{{1}{3}{Data and the input X}{equation.1}{}}
+\newlabel{eq:norm}{{2}{3}{Data and the input X}{equation.2}{}}
+\citation{resnet}
+\citation{kaiming}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Batch normalisation: the only coupling between images}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:bn}{{3.2}{4}{Batch normalisation: the only coupling between images}{subsection.3.2}{}}
+\newlabel{eq:bnstat}{{3}{4}{Batch normalisation: the only coupling between images}{equation.3}{}}
+\newlabel{eq:bnfwd}{{4}{4}{Batch normalisation: the only coupling between images}{equation.4}{}}
+\newlabel{eq:bnbwd}{{5}{4}{Batch normalisation: the only coupling between images}{equation.5}{}}
+\newlabel{eq:bnpar}{{6}{4}{Batch normalisation: the only coupling between images}{equation.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Backbone architecture}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:arch}{{3.3}{4}{Backbone architecture}{subsection.3.3}{}}
+\newlabel{eq:F}{{7}{4}{Backbone architecture}{equation.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Backbone layers (post-activation; width 16; BN γ, ψ counted). Every eligible block costs the same 2·9·C²HW = 4.72 M MACs at all three resolutions, since C²HW = 262,144 is constant.}}{4}{table.caption.2}\protected@file@percent }
+\newlabel{tab:layers}{{2}{4}{Backbone layers (post-activation; width 16; BN γ, ψ counted). Every eligible block costs the same 2·9·C²HW = 4.72 M MACs at all three resolutions, since C²HW = 262,144 is constant}{table.caption.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Parameters and conv+linear multiply–accumulates per 32×32 image (CIFAR-100; CIFAR-10 has 5,850 fewer parameters). Counted from the built models. Memory adds only element-wise operations (about 3CHW per eligible block, ≤ 1\% of a block), not counted as MACs; learned memory adds 54 / 102 scalars at depth 62 / 110.}}{4}{table.caption.3}\protected@file@percent }
+\newlabel{tab:macs}{{3}{4}{Parameters and conv+linear multiply–accumulates per 32×32 image (CIFAR-100; CIFAR-10 has 5,850 fewer parameters). Counted from the built models. Memory adds only element-wise operations (about 3CHW per eligible block, ≤ 1\% of a block), not counted as MACs; learned memory adds 54 / 102 scalars at depth 62 / 110}{table.caption.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Memory path within one resolution stage. The entry block e initialises the memory with its projected input; every eligible block writes its input into M at rate η (\ref {eq:write}) and reads the previous memory with strength β (\ref {eq:read}) as part of its shortcut. Black: the usual residual chain; green: memory; blue: memory read.}}{4}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:arch}{{1}{4}{Memory path within one resolution stage. The entry block e initialises the memory with its projected input; every eligible block writes its input into M at rate η (\ref {eq:write}) and reads the previous memory with strength β (\ref {eq:read}) as part of its shortcut. Black: the usual residual chain; green: memory; blue: memory read}{figure.caption.4}{}}
+\citation{shattered}
+\citation{veit}
+\citation{dense}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Models: forward and backward passes}{5}{section.4}\protected@file@percent }
+\newlabel{sec:models}{{4}{5}{Models: forward and backward passes}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Notation, loss and classifier head}{5}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:notation}{{4.1}{5}{Notation, loss and classifier head}{subsection.4.1}{}}
+\newlabel{eq:delta}{{8}{5}{Notation, loss and classifier head}{equation.8}{}}
+\newlabel{eq:ce}{{9}{5}{Notation, loss and classifier head}{equation.9}{}}
+\newlabel{eq:head}{{10}{5}{Notation, loss and classifier head}{equation.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Plain network and ResNet}{5}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:resnet}{{4.2}{5}{Plain network and ResNet}{subsection.4.2}{}}
+\newlabel{eq:plain}{{11}{5}{Plain network and ResNet}{equation.11}{}}
+\newlabel{eq:resnet}{{12}{5}{Plain network and ResNet}{equation.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Two-skip control}{5}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:twoskip}{{4.3}{5}{Two-skip control}{subsection.4.3}{}}
+\newlabel{eq:twoskip}{{13}{5}{Two-skip control}{equation.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Depth memory}{5}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:mem}{{4.4}{5}{Depth memory}{subsection.4.4}{}}
+\newlabel{eq:write}{{14}{5}{Depth memory}{equation.14}{}}
+\newlabel{eq:read}{{15}{5}{Depth memory}{equation.15}{}}
+\newlabel{eq:out}{{16}{5}{Depth memory}{equation.16}{}}
+\newlabel{eq:unroll}{{17}{5}{Depth memory}{equation.17}{}}
+\newlabel{eq:innov}{{18}{5}{Depth memory}{equation.18}{}}
+\newlabel{eq:mu}{{19}{5}{Depth memory}{equation.19}{}}
+\newlabel{eq:gmem}{{20}{5}{Depth memory}{equation.20}{}}
+\newlabel{eq:coefgrad}{{21}{5}{Depth memory}{equation.21}{}}
+\newlabel{eq:reparam}{{22}{5}{Depth memory}{equation.22}{}}
+\newlabel{eq:highway}{{23}{5}{Depth memory}{equation.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Bounded read (Part III)}{6}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:bounded}{{4.5}{6}{Bounded read (Part III)}{subsection.4.5}{}}
+\newlabel{eq:bndg}{{24}{6}{Bounded read (Part III)}{equation.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}The earlier (updated) read}{6}{subsection.4.6}\protected@file@percent }
+\newlabel{sec:oldread}{{4.6}{6}{The earlier (updated) read}{subsection.4.6}{}}
+\newlabel{eq:oldread}{{25}{6}{The earlier (updated) read}{equation.25}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Learned pattern as a fixed design}{6}{subsection.4.7}\protected@file@percent }
+\newlabel{sec:pattern}{{4.7}{6}{Learned pattern as a fixed design}{subsection.4.7}{}}
+\newlabel{eq:ramp}{{26}{6}{Learned pattern as a fixed design}{equation.26}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Test-time interventions}{6}{subsection.4.8}\protected@file@percent }
+\newlabel{sec:interv}{{4.8}{6}{Test-time interventions}{subsection.4.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Linear block replacements}{6}{subsection.4.9}\protected@file@percent }
+\newlabel{sec:repl}{{4.9}{6}{Linear block replacements}{subsection.4.9}{}}
+\newlabel{eq:lp}{{27}{6}{Linear block replacements}{equation.27}{}}
+\newlabel{eq:lo}{{28}{6}{Linear block replacements}{equation.28}{}}
+\newlabel{eq:linmem}{{29}{6}{Linear block replacements}{equation.29}{}}
+\newlabel{eq:mo}{{30}{6}{Linear block replacements}{equation.30}{}}
+\newlabel{eq:linb}{{31}{6}{Linear block replacements}{equation.31}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Stochastic depth, with and without memory}{6}{subsection.4.10}\protected@file@percent }
+\newlabel{sec:sdm}{{4.10}{6}{Stochastic depth, with and without memory}{subsection.4.10}{}}
+\newlabel{eq:sd}{{32}{6}{Stochastic depth, with and without memory}{equation.32}{}}
+\citation{gumbel,st}
+\citation{shortgpt}
+\citation{veit}
+\citation{sd}
+\newlabel{eq:sdg}{{33}{7}{Stochastic depth, with and without memory}{equation.33}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11}ConvNet-AIG}{7}{subsection.4.11}\protected@file@percent }
+\newlabel{sec:aigm}{{4.11}{7}{ConvNet-AIG}{subsection.4.11}{}}
+\newlabel{eq:gumbel}{{34}{7}{ConvNet-AIG}{equation.34}{}}
+\newlabel{eq:aigloss}{{35}{7}{ConvNet-AIG}{equation.35}{}}
+\newlabel{eq:aigq}{{36}{7}{ConvNet-AIG}{equation.36}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12}LM-ResNet and Momentum ResNet}{7}{subsection.4.12}\protected@file@percent }
+\newlabel{sec:lmmom}{{4.12}{7}{LM-ResNet and Momentum ResNet}{subsection.4.12}{}}
+\newlabel{eq:lmres}{{37}{7}{LM-ResNet and Momentum ResNet}{equation.37}{}}
+\newlabel{eq:lmg}{{38}{7}{LM-ResNet and Momentum ResNet}{equation.38}{}}
+\newlabel{eq:mom}{{39}{7}{LM-ResNet and Momentum ResNet}{equation.39}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.13}Training-free history gate (Test A)}{7}{subsection.4.13}\protected@file@percent }
+\newlabel{sec:gate}{{4.13}{7}{Training-free history gate (Test A)}{subsection.4.13}{}}
+\newlabel{eq:scores}{{40}{7}{Training-free history gate (Test A)}{equation.40}{}}
+\newlabel{eq:tau}{{41}{7}{Training-free history gate (Test A)}{equation.41}{}}
+\newlabel{eq:macfrac}{{42}{7}{Training-free history gate (Test A)}{equation.42}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.14}Numerical check of the derivations}{7}{subsection.4.14}\protected@file@percent }
+\newlabel{sec:bwcheck}{{4.14}{7}{Numerical check of the derivations}{subsection.4.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Hand-derived gradients against autograd (float64; max |difference| / max |autograd|).}}{7}{table.caption.5}\protected@file@percent }
+\newlabel{tab:bw}{{4}{7}{Hand-derived gradients against autograd (float64; max |difference| / max |autograd|)}{table.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.15}Implementation compared with the intended design}{7}{subsection.4.15}\protected@file@percent }
+\newlabel{sec:impl}{{4.15}{7}{Implementation compared with the intended design}{subsection.4.15}{}}
+\citation{sgdr}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental protocol}{8}{section.5}\protected@file@percent }
+\newlabel{sec:protocol}{{5}{8}{Experimental protocol}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Training}{8}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:train}{{5.1}{8}{Training}{subsection.5.1}{}}
+\newlabel{eq:sgd}{{43}{8}{Training}{equation.43}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Studies and run counts}{8}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:studies}{{5.2}{8}{Studies and run counts}{subsection.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces All studies. ''5'' seeds = 0, 4, 42, 56, 104. Every memory run uses the read (\ref {eq:read}). Test A calibrates on validation images 0–2,499 and evaluates on 2,500–4,999; the test set is not used.}}{8}{table.caption.6}\protected@file@percent }
+\newlabel{tab:studies}{{5}{8}{All studies. ''5'' seeds = 0, 4, 42, 56, 104. Every memory run uses the read (\ref {eq:read}). Test A calibrates on validation images 0–2,499 and evaluates on 2,500–4,999; the test set is not used}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Statistics}{8}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:stats}{{5.3}{8}{Statistics}{subsection.5.3}{}}
+\newlabel{eq:tci}{{44}{8}{Statistics}{equation.44}{}}
+\newlabel{eq:tost}{{45}{8}{Statistics}{equation.45}{}}
+\newlabel{eq:holm}{{46}{8}{Statistics}{equation.46}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Results I: accuracy, reliance and learned coefficients}{8}{section.6}\protected@file@percent }
+\newlabel{sec:res1}{{6}{8}{Results I: accuracy, reliance and learned coefficients}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Accuracy at ResNet-32 (Q1)}{8}{subsection.6.1}\protected@file@percent }
+\newlabel{sec:acc}{{6.1}{8}{Accuracy at ResNet-32 (Q1)}{subsection.6.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Test accuracy (\%) of ResNet-32-size models, mean ± sample SD over five seeds, best-validation checkpoint.}}{8}{table.caption.7}\protected@file@percent }
+\newlabel{tab:core}{{6}{8}{Test accuracy (\%) of ResNet-32-size models, mean ± sample SD over five seeds, best-validation checkpoint}{table.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Paired test-accuracy difference to ResNet (same seed, same data stream). Dots: seeds; markers: mean ± SD. Grey band: ±0.5 pp equivalence margin. Because the differences are paired, the batch trend common to all models cancels here.}}{8}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:core}{{2}{8}{Paired test-accuracy difference to ResNet (same seed, same data stream). Dots: seeds; markers: mean ± SD. Grey band: ±0.5 pp equivalence margin. Because the differences are paired, the batch trend common to all models cancels here}{figure.caption.8}{}}
+\citation{smith1,smith2}
+\citation{goyal,shallue,masters}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Equivalence of every memory-versus-ResNet cell (paired, margin ±0.5 pp). 6 equivalent, 7 different, 6 inconclusive. Smallest Holm-adjusted two-sided p over the 19 cells: 0.08.}}{9}{table.caption.9}\protected@file@percent }
+\newlabel{tab:tost}{{7}{9}{Equivalence of every memory-versus-ResNet cell (paired, margin ±0.5 pp). 6 equivalent, 7 different, 6 inconclusive. Smallest Holm-adjusted two-sided p over the 19 cells: 0.08}{table.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Why accuracy rises with the training batch}{9}{subsection.6.2}\protected@file@percent }
+\newlabel{sec:batch}{{6.2}{9}{Why accuracy rises with the training batch}{subsection.6.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Training accuracy at the selected epoch (dashed) and test accuracy (solid) against training batch, mean of five seeds, ResNet-32. ResNet and Mem-learned overlap almost exactly.}}{9}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:batch}{{3}{9}{Training accuracy at the selected epoch (dashed) and test accuracy (solid) against training batch, mean of five seeds, ResNet-32. ResNet and Mem-learned overlap almost exactly}{figure.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Training accuracy at the selected epoch (running accuracy on augmented images), test accuracy and their gap (pp), mean of five seeds, ResNet-32.}}{9}{table.caption.11}\protected@file@percent }
+\newlabel{tab:batch}{{8}{9}{Training accuracy at the selected epoch (running accuracy on augmented images), test accuracy and their gap (pp), mean of five seeds, ResNet-32}{table.caption.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Depth: no gain, and overconfidence of learned memory at 110 layers}{9}{subsection.6.3}\protected@file@percent }
+\newlabel{sec:depth}{{6.3}{9}{Depth: no gain, and overconfidence of learned memory at 110 layers}{subsection.6.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces CIFAR-100 test accuracy (mean ± SD, five seeds) at three depths, training batch 128.}}{9}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:depth}{{4}{9}{CIFAR-100 test accuracy (mean ± SD, five seeds) at three depths, training batch 128}{figure.caption.12}{}}
+\citation{guo}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces CIFAR-100, batch 128, five seeds. Δ: paired difference to ResNet (pp). Train: running training accuracy at the selected epoch. NLL: test cross-entropy. p̄(y): mean softmax probability of the true class on correctly and wrongly classified test images.}}{10}{table.caption.13}\protected@file@percent }
+\newlabel{tab:depth}{{9}{10}{CIFAR-100, batch 128, five seeds. Δ: paired difference to ResNet (pp). Train: running training accuracy at the selected epoch. NLL: test cross-entropy. p̄(y): mean softmax probability of the true class on correctly and wrongly classified test images}{table.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Left: test NLL against depth. Right: mean true-class probability on misclassified test images. Mean ± SD over five seeds, CIFAR-100, batch 128.}}{10}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:depthfit}{{5}{10}{Left: test NLL against depth. Right: mean true-class probability on misclassified test images. Mean ± SD over five seeds, CIFAR-100, batch 128}{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Learned read strength β\textsubscript  {l} per eligible block for CIFAR-100, batch 128, at depths 32, 62 and 110 (mean ± SD over five seeds). Colour marks the stage. Missing indices are entry blocks.}}{10}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:beta}{{6}{10}{Learned read strength β\textsubscript {l} per eligible block for CIFAR-100, batch 128, at depths 32, 62 and 110 (mean ± SD over five seeds). Colour marks the stage. Missing indices are entry blocks}{figure.caption.15}{}}
+\newlabel{eq:ts}{{47}{10}{Depth: no gain, and overconfidence of learned memory at 110 layers}{equation.47}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Calibration and logit scale on the CIFAR-100 test set (batch 128, mean over five seeds). Subscript T: after temperature scaling. Stage-3 gain: product over stage-3 eligible blocks of the mean ‖x\textsubscript  {l+1}‖/‖x\textsubscript  {l}‖.}}{10}{table.caption.16}\protected@file@percent }
+\newlabel{tab:calib}{{10}{10}{Calibration and logit scale on the CIFAR-100 test set (batch 128, mean over five seeds). Subscript T: after temperature scaling. Stage-3 gain: product over stage-3 eligible blocks of the mean ‖x\textsubscript {l+1}‖/‖x\textsubscript {l}‖}{table.caption.16}{}}
+\citation{morcos,roar}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Cumulative feature-norm growth over the eligible blocks of stage 3 (mean ± SD over five seeds, CIFAR-100 test set, log scale).}}{11}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:growth}{{7}{11}{Cumulative feature-norm growth over the eligible blocks of stage 3 (mean ± SD over five seeds, CIFAR-100 test set, log scale)}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}The learned pattern as a fixed design}{11}{subsection.6.4}\protected@file@percent }
+\newlabel{sec:patres}{{6.4}{11}{The learned pattern as a fixed design}{subsection.6.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Reliance on the memory (Q2)}{11}{subsection.6.5}\protected@file@percent }
+\newlabel{sec:reliance}{{6.5}{11}{Reliance on the memory (Q2)}{subsection.6.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Validation-accuracy change when the memory is altered at all eligible blocks of trained ResNet-32 models (mean ± SD over seeds). F/L: fixed/learned; number: training batch.}}{11}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:interv}{{8}{11}{Validation-accuracy change when the memory is altered at all eligible blocks of trained ResNet-32 models (mean ± SD over seeds). F/L: fixed/learned; number: training batch}{figure.caption.18}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Change in validation accuracy (pp, mean ± SD over five seeds) when an intervention is applied at all eligible blocks; 1,024 validation images.}}{11}{table.caption.19}\protected@file@percent }
+\newlabel{tab:interv}{{11}{11}{Change in validation accuracy (pp, mean ± SD over five seeds) when an intervention is applied at all eligible blocks; 1,024 validation images}{table.caption.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Learned coefficients}{11}{subsection.6.6}\protected@file@percent }
+\newlabel{sec:coef}{{6.6}{11}{Learned coefficients}{subsection.6.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Learned write rate η and read strength β per block at the selected checkpoint (ResNet-32, batch 128, mean ± SD over five seeds).}}{11}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:coef}{{9}{11}{Learned write rate η and read strength β per block at the selected checkpoint (ResNet-32, batch 128, mean ± SD over five seeds)}{figure.caption.20}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}Linear block replacements (Q3)}{12}{subsection.6.7}\protected@file@percent }
+\newlabel{sec:replres}{{6.7}{12}{Linear block replacements (Q3)}{subsection.6.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Test accuracy (\%) after replacing 25\% / 50\% of eligible blocks by linear maps (\ref {eq:lp})–(\ref {eq:mo}) and fine-tuning for 30 epochs; mean ± SD over five seeds. Full-model controls receive the same fine-tuning.}}{12}{table.caption.21}\protected@file@percent }
+\newlabel{tab:repl}{{12}{12}{Test accuracy (\%) after replacing 25\% / 50\% of eligible blocks by linear maps (\ref {eq:lp})–(\ref {eq:mo}) and fine-tuning for 30 epochs; mean ± SD over five seeds. Full-model controls receive the same fine-tuning}{table.caption.21}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Paired difference to lin\_plain (same seed; pp, mean ± SD). Pairs across parents share the seed but not the parent weights.}}{12}{table.caption.22}\protected@file@percent }
+\newlabel{tab:repld}{{13}{12}{Paired difference to lin\_plain (same seed; pp, mean ± SD). Pairs across parents share the seed but not the parent weights}{table.caption.22}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Effect of correcting the read}{12}{subsection.6.8}\protected@file@percent }
+\newlabel{sec:readfix}{{6.8}{12}{Effect of correcting the read}{subsection.6.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}What phases 1–4 predict for computation}{12}{section.7}\protected@file@percent }
+\newlabel{sec:bridge}{{7}{12}{What phases 1–4 predict for computation}{section.7}{}}
+\citation{greff,jastrz,e}
+\citation{cohen}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Observations from Part I, the prediction each makes for computation, the test of Part II that checks it, and the outcome (Sec. \ref {sec:res2}).}}{13}{table.caption.23}\protected@file@percent }
+\newlabel{tab:obs}{{14}{13}{Observations from Part I, the prediction each makes for computation, the test of Part II that checks it, and the outcome (Sec. \ref {sec:res2})}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}How each compute mechanism should work, and how it was tested}{13}{section.8}\protected@file@percent }
+\newlabel{sec:theory}{{8}{13}{How each compute mechanism should work, and how it was tested}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Mechanism A: why a small recent update predicts a cheap skip}{13}{subsection.8.1}\protected@file@percent }
+\newlabel{sec:thA}{{8.1}{13}{Mechanism A: why a small recent update predicts a cheap skip}{subsection.8.1}{}}
+\newlabel{eq:skip}{{48}{13}{Mechanism A: why a small recent update predicts a cheap skip}{equation.48}{}}
+\newlabel{eq:lip}{{49}{13}{Mechanism A: why a small recent update predicts a cheap skip}{equation.49}{}}
+\newlabel{eq:smooth}{{50}{13}{Mechanism A: why a small recent update predicts a cheap skip}{equation.50}{}}
+\newlabel{eq:harm}{{51}{13}{Mechanism A: why a small recent update predicts a cheap skip}{equation.51}{}}
+\citation{lm}
+\citation{lm}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Mechanism B: memory as a predictor of a dropped update}{14}{subsection.8.2}\protected@file@percent }
+\newlabel{sec:thB}{{8.2}{14}{Mechanism B: memory as a predictor of a dropped update}{subsection.8.2}{}}
+\newlabel{eq:extrap}{{52}{14}{Mechanism B: memory as a predictor of a dropped update}{equation.52}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Mechanism C: can history replace depth?}{14}{subsection.8.3}\protected@file@percent }
+\newlabel{sec:thC}{{8.3}{14}{Mechanism C: can history replace depth?}{subsection.8.3}{}}
+\newlabel{eq:modeq}{{53}{14}{Mechanism C: can history replace depth?}{equation.53}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{14}{subsection.8.4}\protected@file@percent }
+\newlabel{sec:thD}{{8.4}{14}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{subsection.8.4}{}}
+\citation{mod}
+\newlabel{eq:v2fwd}{{54}{15}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{equation.54}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces compute\_v2 variants (ResNet-32, CIFAR-100). All share the protected blocks 4, 9, 14, the drop rate 0.3625 and the absence of inverted scaling.}}{15}{table.caption.24}\protected@file@percent }
+\newlabel{tab:v2design}{{15}{15}{compute\_v2 variants (ResNet-32, CIFAR-100). All share the protected blocks 4, 9, 14, the drop rate 0.3625 and the absence of inverted scaling}{table.caption.24}{}}
+\newlabel{eq:mod}{{55}{15}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{equation.55}{}}
+\newlabel{eq:modg}{{56}{15}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{equation.56}{}}
+\newlabel{eq:modx}{{57}{15}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{equation.57}{}}
+\newlabel{eq:smoothpen}{{58}{15}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{equation.58}{}}
+\newlabel{eq:smoothg}{{59}{15}{Mechanism D: training the network to be skipped as it is deployed (compute\_v2)}{equation.59}{}}
+\citation{veit}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Part III gradients against autograd (float64; max |difference| / max |autograd|).}}{16}{table.caption.25}\protected@file@percent }
+\newlabel{tab:bw4}{{16}{16}{Part III gradients against autograd (float64; max |difference| / max |autograd|)}{table.caption.25}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Results II: training-free gating, stochastic depth and shallow history networks}{16}{section.9}\protected@file@percent }
+\newlabel{sec:res2}{{9}{16}{Results II: training-free gating, stochastic depth and shallow history networks}{section.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Test A: training-free history gate (30/30 checkpoints)}{16}{subsection.9.1}\protected@file@percent }
+\newlabel{sec:resA}{{9.1}{16}{Test A: training-free history gate (30/30 checkpoints)}{subsection.9.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Validation accuracy (\%, images 2,500–4,999, mean over 5 seeds) under skipping. MAC fraction of full: EMA p = 0.10: 0.91–0.92; 0.25: 0.78–0.80; 0.50: 0.58–0.59; random at the gate's per-block rates; static 25\% rules 0.795.}}{16}{table.caption.26}\protected@file@percent }
+\newlabel{tab:gateacc}{{17}{16}{Validation accuracy (\%, images 2,500–4,999, mean over 5 seeds) under skipping. MAC fraction of full: EMA p = 0.10: 0.91–0.92; 0.25: 0.78–0.80; 0.50: 0.58–0.59; random at the gate's per-block rates; static 25\% rules 0.795}{table.caption.26}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Primary contrast of Test A: gate − rate-matched random accuracy (pp), mean over 5 seeds. * 95\% CI excludes 0 (unadjusted); † Holm-adjusted p < 0.05 over 36. Positive: 28/36; Holm-significant: 2/36.}}{16}{table.caption.27}\protected@file@percent }
+\newlabel{tab:gateprim}{{18}{16}{Primary contrast of Test A: gate − rate-matched random accuracy (pp), mean over 5 seeds. * 95\% CI excludes 0 (unadjusted); † Holm-adjusted p < 0.05 over 36. Positive: 28/36; Holm-significant: 2/36}{table.caption.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Accuracy against conv+linear MACs on validation images 2,500–4,999 (mean over 5 seeds). Grey: ResNet, red: Mem-learned; star: full model. Per-image gates at p = 0.10/0.25/0.50; static rules at 25\%/50\%.}}{16}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:gatetrade}{{10}{16}{Accuracy against conv+linear MACs on validation images 2,500–4,999 (mean over 5 seeds). Grey: ResNet, red: Mem-learned; star: full model. Per-image gates at p = 0.10/0.25/0.50; static rules at 25\%/50\%}{figure.caption.28}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Primary contrast of Test A: gate − rate-matched random accuracy (pp), mean and 95\% CI over 5 seeds. Circles: EMA gate, open squares: prev gate; colour: p = 0.10, 0.25, 0.50.}}{16}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:gatevr}{{11}{16}{Primary contrast of Test A: gate − rate-matched random accuracy (pp), mean and 95\% CI over 5 seeds. Circles: EMA gate, open squares: prev gate; colour: p = 0.10, 0.25, 0.50}{figure.caption.29}{}}
+\citation{sd}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Single-block lesion drop: calibration accuracy lost when one eligible block is skipped for all images (validation images 0–2,499, mean over 5 seeds). Dotted lines separate stages. The last block of stages 1 and 3 dominates, and memory amplifies it.}}{17}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:lesion}{{12}{17}{Single-block lesion drop: calibration accuracy lost when one eligible block is skipped for all images (validation images 0–2,499, mean over 5 seeds). Dotted lines separate stages. The last block of stages 1 and 3 dominates, and memory amplifies it}{figure.caption.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Test B: training to skip (pilot, full-depth part)}{17}{subsection.9.2}\protected@file@percent }
+\newlabel{sec:resB}{{9.2}{17}{Test B: training to skip (pilot, full-depth part)}{subsection.9.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Full-model test accuracy (\%) at the best-validation epoch, mean ± SD over seeds 0, 4, 42, and paired difference to the same model trained without SD (pp, 95\% CI). ConvNet-AIG is compared with core ResNet-32.}}{17}{table.caption.31}\protected@file@percent }
+\newlabel{tab:sdacc}{{19}{17}{Full-model test accuracy (\%) at the best-validation epoch, mean ± SD over seeds 0, 4, 42, and paired difference to the same model trained without SD (pp, 95\% CI). ConvNet-AIG is compared with core ResNet-32}{table.caption.31}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces ConvNet-AIG: fraction of validation images (2,500–4,999) for which each eligible block's gate is open at evaluation, mean ± SD over three seeds. Dashed: target open rate of the training loss.}}{17}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:aig}{{13}{17}{ConvNet-AIG: fraction of validation images (2,500–4,999) for which each eligible block's gate is open at evaluation, mean ± SD over three seeds. Dashed: target open rate of the training loss}{figure.caption.32}{}}
+\citation{lm}
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces gate-sd: validation accuracy (\%, images 2,500–4,999, mean over seeds 0, 4, 42) of the SD checkpoints under protocol A. MAC fraction: p = 0.25 and 25\% rules ≈ 0.80; p = 0.50 and 50\% rules ≈ 0.59.}}{18}{table.caption.33}\protected@file@percent }
+\newlabel{tab:gatesd}{{20}{18}{gate-sd: validation accuracy (\%, images 2,500–4,999, mean over seeds 0, 4, 42) of the SD checkpoints under protocol A. MAC fraction: p = 0.25 and 25\% rules ≈ 0.80; p = 0.50 and 50\% rules ≈ 0.59}{table.caption.33}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces gate-sd: accuracy change against MAC fraction for the three SD networks (mean over three seeds; validation images 2,500–4,999). The history gate (blue) is below rate-matched random skipping (grey) everywhere; static rules (green, red) are the cheapest.}}{18}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:gatesd}{{14}{18}{gate-sd: accuracy change against MAC fraction for the three SD networks (mean over three seeds; validation images 2,500–4,999). The history gate (blue) is below rate-matched random skipping (grey) everywhere; static rules (green, red) are the cheapest}{figure.caption.34}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Primary B contrast: drop(memory + SD) − drop(ResNet + SD) in pp, paired over seeds 0, 4, 42 (mean [95\% CI]); positive means memory loses less. * CI excludes 0. Static rules: fraction of the 12 eligible blocks removed.}}{18}{table.caption.35}\protected@file@percent }
+\newlabel{tab:gatesdmem}{{21}{18}{Primary B contrast: drop(memory + SD) − drop(ResNet + SD) in pp, paired over seeds 0, 4, 42 (mean [95\% CI]); positive means memory loses less. * CI excludes 0. Static rules: fraction of the 12 eligible blocks removed}{table.caption.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Test C: history instead of depth (pilot)}{18}{subsection.9.3}\protected@file@percent }
+\newlabel{sec:resC}{{9.3}{18}{Test C: history instead of depth (pilot)}{subsection.9.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces ResNet-20 variants on CIFAR-100 (seeds 0, 4, 42): test accuracy (\%), test NLL, and paired differences (pp, 95\% CI) to ResNet-20 and to ResNet-32 over the common seeds. ResNet-20 has 59\% of the MACs of ResNet-32.}}{18}{table.caption.36}\protected@file@percent }
+\newlabel{tab:r20}{{22}{18}{ResNet-20 variants on CIFAR-100 (seeds 0, 4, 42): test accuracy (\%), test NLL, and paired differences (pp, 95\% CI) to ResNet-20 and to ResNet-32 over the common seeds. ResNet-20 has 59\% of the MACs of ResNet-32}{table.caption.36}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Test accuracy against depth (mean ± SD; ResNet-20: pilot, 3 seeds; ResNet-32/62: phase 4, 5 seeds).}}{18}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:depthcurve}{{15}{18}{Test accuracy against depth (mean ± SD; ResNet-20: pilot, 3 seeds; ResNet-32/62: phase 4, 5 seeds)}{figure.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4}The learned history coefficients across all models}{19}{subsection.9.4}\protected@file@percent }
+\newlabel{sec:coefall}{{9.4}{19}{The learned history coefficients across all models}{subsection.9.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Learned history coefficients on CIFAR-100 (mean ± SD over seeds). Left: learned memory β at ResNet-32, core training against stochastic depth. Right: ResNet-20, learned memory β and LM-ResNet k; the last LM point (k = 8.0) is clipped. Dotted lines separate stages.}}{19}{figure.caption.38}\protected@file@percent }
+\newlabel{fig:coefmodels}{{16}{19}{Learned history coefficients on CIFAR-100 (mean ± SD over seeds). Left: learned memory β at ResNet-32, core training against stochastic depth. Right: ResNet-20, learned memory β and LM-ResNet k; the last LM point (k = 8.0) is clipped. Dotted lines separate stages}{figure.caption.38}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces Learned history coefficients at the two positions that recur across models (CIFAR-100, batch 128, seed means). R32: blocks 11–14; R20: blocks 7–8; R110: range over the 17 stage-3 blocks.}}{19}{table.caption.39}\protected@file@percent }
+\newlabel{tab:coefacross}{{23}{19}{Learned history coefficients at the two positions that recur across models (CIFAR-100, batch 128, seed means). R32: blocks 11–14; R20: blocks 7–8; R110: range over the 17 stage-3 blocks}{table.caption.39}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Results III: bounded read and training to be skipped as deployed}{19}{section.10}\protected@file@percent }
+\newlabel{sec:res3}{{10}{19}{Results III: bounded read and training to be skipped as deployed}{section.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.1}Bounded read β ∈ (0, 1)}{19}{subsection.10.1}\protected@file@percent }
+\newlabel{sec:resBnd}{{10.1}{19}{Bounded read β ∈ (0, 1)}{subsection.10.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {24}{\ignorespaces Bounded read: test accuracy (\%) and NLL at the best-validation epoch (five seeds), paired difference to ResNet (pp, 95\% CI), and reliance (accuracy change in pp when the read is bypassed or the memory shuffled at all eligible blocks, 1,024 validation images).}}{19}{table.caption.40}\protected@file@percent }
+\newlabel{tab:bnd}{{24}{19}{Bounded read: test accuracy (\%) and NLL at the best-validation epoch (five seeds), paired difference to ResNet (pp, 95\% CI), and reliance (accuracy change in pp when the read is bypassed or the memory shuffled at all eligible blocks, 1,024 validation images)}{table.caption.40}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Learned coefficients with the tanh read (red, phase 4) and the bounded sigmoid read (blue), CIFAR-100, ResNet-32, batch 128, mean ± SD over five seeds. Where tanh goes negative (blocks 6, 11, 12), the bounded read sits at the boundary β ≈ 0; the end-of-stage skip (η\textsubscript  {13} → 1, β\textsubscript  {13}, β\textsubscript  {14} → 1) does not form.}}{20}{figure.caption.41}\protected@file@percent }
+\newlabel{fig:bndcoef}{{17}{20}{Learned coefficients with the tanh read (red, phase 4) and the bounded sigmoid read (blue), CIFAR-100, ResNet-32, batch 128, mean ± SD over five seeds. Where tanh goes negative (blocks 6, 11, 12), the bounded read sits at the boundary β ≈ 0; the end-of-stage skip (η\textsubscript {13} → 1, β\textsubscript {13}, β\textsubscript {14} → 1) does not form}{figure.caption.41}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2}compute\_v2: training to be skipped as deployed}{20}{subsection.10.2}\protected@file@percent }
+\newlabel{sec:resD}{{10.2}{20}{compute\_v2: training to be skipped as deployed}{subsection.10.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {25}{\ignorespaces compute\_v2, full depth: test accuracy (\%) and NLL at the best-validation epoch, seeds 0, 4, 42, and paired difference to the core ResNet-32 of the same seeds (pp, 95\% CI). No block is skipped.}}{20}{table.caption.42}\protected@file@percent }
+\newlabel{tab:v2full}{{25}{20}{compute\_v2, full depth: test accuracy (\%) and NLL at the best-validation epoch, seeds 0, 4, 42, and paired difference to the core ResNet-32 of the same seeds (pp, 95\% CI). No block is skipped}{table.caption.42}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {26}{\ignorespaces compute\_v2 skipping (protected blocks 4, 9, 14 never skipped): validation accuracy (\%), images 2,500–4,999, mean over seeds 0, 4, 42. MAC fraction: p = 0.25 ≈ 0.85, 0.3625 ≈ 0.78, 0.50 ≈ 0.69; 3 least harmful = 0.795. Gate = EMA history score, for MoD-prot the learned router; Rand = rate-matched independent drops on the same blocks.}}{20}{table.caption.43}\protected@file@percent }
+\newlabel{tab:v2skip}{{26}{20}{compute\_v2 skipping (protected blocks 4, 9, 14 never skipped): validation accuracy (\%), images 2,500–4,999, mean over seeds 0, 4, 42. MAC fraction: p = 0.25 ≈ 0.85, 0.3625 ≈ 0.78, 0.50 ≈ 0.69; 3 least harmful = 0.795. Gate = EMA history score, for MoD-prot the learned router; Rand = rate-matched independent drops on the same blocks}{table.caption.43}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Gate − rate-matched random accuracy (pp, mean and 95\% CI over seeds 0, 4, 42) under the protected protocol, at p = 0.25 (filled circles), 0.3625 (open squares, primary) and 0.50 (triangles). Trained with random drops (SD v1, SD-prot), the history gate is below random; trained with the gate in the loop, it is at or slightly above; the learned router is clearly above.}}{20}{figure.caption.44}\protected@file@percent }
+\newlabel{fig:v2gvr}{{18}{20}{Gate − rate-matched random accuracy (pp, mean and 95\% CI over seeds 0, 4, 42) under the protected protocol, at p = 0.25 (filled circles), 0.3625 (open squares, primary) and 0.50 (triangles). Trained with random drops (SD v1, SD-prot), the history gate is below random; trained with the gate in the loop, it is at or slightly above; the learned router is clearly above}{figure.caption.44}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {27}{\ignorespaces Clustering of skips at p = 0.3625: SD over images of the number K of skipped unprotected blocks, and the fraction of images with K ≥ 4 (mean over seeds). Independent drops give SD ≈ 1.44.}}{21}{table.caption.45}\protected@file@percent }
+\newlabel{tab:hcorr}{{27}{21}{Clustering of skips at p = 0.3625: SD over images of the number K of skipped unprotected blocks, and the fraction of images with K ≥ 4 (mean over seeds). Independent drops give SD ≈ 1.44}{table.caption.45}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {28}{\ignorespaces P2: accuracy per compute on validation images 2,500–4,999 (mean over seeds 0, 4, 42). MACs as a fraction of ResNet-32. Lesion-rank 50\% from the all-block protocol (Sec. \ref {sec:gate}).}}{21}{table.caption.46}\protected@file@percent }
+\newlabel{tab:p2}{{28}{21}{P2: accuracy per compute on validation images 2,500–4,999 (mean over seeds 0, 4, 42). MACs as a fraction of ResNet-32. Lesion-rank 50\% from the all-block protocol (Sec. \ref {sec:gate})}{table.caption.46}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces compute\_v2: accuracy against MACs on validation images 2,500–4,999 (mean over seeds 0, 4, 42). Solid: gate (EMA score; router for MoD-prot) at p = 0.25, 0.3625, 0.5; dashed: rate-matched random; open diamonds: the three least harmful unprotected blocks removed; filled diamonds: lesion-rank 25\% and 50\% of all blocks on SD-prot. Stars: full ResNet-32 and ResNet-20.}}{21}{figure.caption.47}\protected@file@percent }
+\newlabel{fig:v2trade}{{19}{21}{compute\_v2: accuracy against MACs on validation images 2,500–4,999 (mean over seeds 0, 4, 42). Solid: gate (EMA score; router for MoD-prot) at p = 0.25, 0.3625, 0.5; dashed: rate-matched random; open diamonds: the three least harmful unprotected blocks removed; filled diamonds: lesion-rank 25\% and 50\% of all blocks on SD-prot. Stars: full ResNet-32 and ResNet-20}{figure.caption.47}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {11}Discussion: what we know}{21}{section.11}\protected@file@percent }
+\newlabel{sec:disc}{{11}{21}{Discussion: what we know}{section.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.1}Established across both parts}{21}{subsection.11.1}\protected@file@percent }
+\newlabel{sec:known}{{11.1}{21}{Established across both parts}{subsection.11.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.2}The six predictions, checked}{22}{subsection.11.2}\protected@file@percent }
+\newlabel{sec:checked}{{11.2}{22}{The six predictions, checked}{subsection.11.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {11.3}On the sign of β: the bounded-read test}{22}{subsection.11.3}\protected@file@percent }
+\newlabel{sec:sign}{{11.3}{22}{On the sign of β: the bounded-read test}{subsection.11.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {12}Limitations}{22}{section.12}\protected@file@percent }
+\newlabel{sec:limits}{{12}{22}{Limitations}{section.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {13}Conclusion}{22}{section.13}\protected@file@percent }
+\newlabel{sec:concl}{{13}{22}{Conclusion}{section.13}{}}
+\bibcite{resnet}{1}
+\bibcite{preact}{2}
+\bibcite{dense}{3}
+\bibcite{dla}{4}
+\bibcite{rla}{5}
+\bibcite{lm}{6}
+\bibcite{mom}{7}
+\bibcite{highway}{8}
+\bibcite{wrn}{9}
+\bibcite{fractal}{10}
+\bibcite{e}{11}
+\bibcite{haber}{12}
+\bibcite{ruthotto}{13}
+\bibcite{node}{14}
+\bibcite{revnet}{15}
+\bibcite{cohen}{16}
+\bibcite{greff}{17}
+\bibcite{jastrz}{18}
+\bibcite{veit}{19}
+\bibcite{sd}{20}
+\bibcite{liao}{21}
+\bibcite{morcos}{22}
+\bibcite{roar}{23}
+\bibcite{prune}{24}
+\bibcite{bn}{25}
+\bibcite{fixup}{26}
+\bibcite{skipinit}{27}
+\bibcite{rezero}{28}
+\bibcite{shattered}{29}
+\bibcite{condcomp}{30}
+\bibcite{st}{31}
+\bibcite{act}{32}
+\bibcite{sact}{33}
+\@writefile{lot}{\contentsline {table}{\numberline {29}{\ignorespaces Seed-mean learned η\textsubscript  {l}, β\textsubscript  {l} at the selected checkpoint: core training (five seeds) and stochastic depth (CIFAR-100, three seeds). Blocks 0, 5, 10 are entry blocks. The last η of each stage (blocks 4, 9, 14) stays at 0.50, consequence (a).}}{23}{table.caption.49}\protected@file@percent }
+\newlabel{tab:coefapp}{{29}{23}{Seed-mean learned η\textsubscript {l}, β\textsubscript {l} at the selected checkpoint: core training (five seeds) and stochastic depth (CIFAR-100, three seeds). Blocks 0, 5, 10 are entry blocks. The last η of each stage (blocks 4, 9, 14) stays at 0.50, consequence (a)}{table.caption.49}{}}
+\bibcite{branchy}{34}
+\bibcite{msd}{35}
+\bibcite{skipnet}{36}
+\bibcite{aig}{37}
+\bibcite{gumbel}{38}
+\bibcite{concrete}{39}
+\bibcite{blockdrop}{40}
+\bibcite{survey}{41}
+\bibcite{layerdrop}{42}
+\bibcite{layerskip}{43}
+\bibcite{shortgpt}{44}
+\bibcite{gromov}{45}
+\bibcite{calm}{46}
+\bibcite{mod}{47}
+\bibcite{dlo}{48}
+\bibcite{nag}{49}
+\bibcite{smith1}{50}
+\bibcite{smith2}{51}
+\bibcite{goyal}{52}
+\bibcite{keskar}{53}
+\bibcite{shallue}{54}
+\bibcite{masters}{55}
+\bibcite{guo}{56}
+\bibcite{bouthillier}{57}
+\bibcite{picard}{58}
+\bibcite{tost}{59}
+\bibcite{lakens}{60}
+\bibcite{holm}{61}
+\bibcite{cifar}{62}
+\bibcite{kaiming}{63}
+\bibcite{sgdr}{64}
+\gdef \@abspage@last{24}

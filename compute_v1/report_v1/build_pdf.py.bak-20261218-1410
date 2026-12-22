@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Two-column reading report for compute_v1 ("can depth history reduce computation?"). Numbers come from report_v1/data (collect.py);
+text sections that need a human reading of the results are in report_v1/discussion.py (written after the runs end).
+Usage (from depth_memory_study/): ~/venvs/report/bin/python compute_v1/report_v1/build_pdf.py"""
+import sys,datetime,math,importlib.util
+from pathlib import Path
+import pandas as pd,numpy as np,matplotlib
+matplotlib.use('Agg');import matplotlib.pyplot as plt
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.enums import TA_JUSTIFY,TA_CENTER,TA_LEFT
+from reportlab.lib import colors
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.fonts import addMapping
+from reportlab.platypus import BaseDocTemplate,PageTemplate,Frame,Paragraph,Spacer,Image,Table,TableStyle,KeepTogether,FrameBreak,NextPageTemplate
+O=Path(__file__).resolve().parent;D=O/'data';F=O/'figs';F.mkdir(exist_ok=True)
+LIB='/usr/share/fonts/truetype/liberation/LiberationSerif-'
+for n,f in [('S','Regular'),('S-B','Bold'),('S-I','Italic'),('S-BI','BoldItalic')]:pdfmetrics.registerFont(TTFont(n,LIB+f+'.ttf'))
+addMapping('S',0,0,'S');addMapping('S',1,0,'S-B');addMapping('S',0,1,'S-I');addMapping('S',1,1,'S-BI')
+W,H=A4;M=16*mm;G=6*mm;CW=(W-2*M-G)/2
+st=lambda n,**k:ParagraphStyle(n,**{**dict(fontName='S',fontSize=9,leading=11,alignment=TA_JUSTIFY,spaceAfter=3),**k})
+T=st('t',fontName='S-B',fontSize=14.5,leading=17.5,alignment=TA_CENTER,spaceAfter=4);AU=st('a',fontSize=10,leading=12,alignment=TA_CENTER,spaceAfter=1);AF=st('af',fontName='S-I',fontSize=8.5,alignment=TA_CENTER,spaceAfter=6)
+AB=st('ab',fontSize=8.8,leading=10.6,leftIndent=10*mm,rightIndent=10*mm);B=st('b');H1=st('h1',fontName='S-B',fontSize=10,leading=12,alignment=TA_LEFT,spaceBefore=6,spaceAfter=3);H2=st('h2',fontName='S-BI',fontSize=9,leading=11,alignment=TA_LEFT,spaceBefore=3,spaceAfter=2)
+CAP=st('cap',fontSize=7.8,leading=9.2,spaceAfter=6);TC=st('tc',fontSize=7,leading=8.2,alignment=TA_CENTER);TL=st('tl',fontSize=7,leading=8.2,alignment=TA_LEFT);REF=st('ref',fontSize=7.6,leading=9.1,leftIndent=9,firstLineIndent=-9,spaceAfter=1.5)
+BOX=st('box',fontSize=8.4,leading=10.2,backColor=colors.HexColor('#F2F2F2'),borderPadding=3,spaceBefore=3,spaceAfter=6)
+def P(t,s=B):return Paragraph(t,s)
+EQN=[0]
+def eq(tex,h=None):
+ """Display equation rendered by matplotlib mathtext, numbered."""
+ EQN[0]+=1;n=EQN[0];fig=plt.figure(figsize=(3.2,.3));fig.text(0,.5,'$'+tex+'$',fontsize=8.6,va='center',family='serif',math_fontfamily='stix');fn=F/f'eq_{n:02d}.png'
+ fig.savefig(fn,dpi=400,bbox_inches='tight',pad_inches=.02,transparent=True);plt.close(fig)
+ im=Image(str(fn));r=im.imageHeight/im.imageWidth;w=im.imageWidth/400*72;w=min(w,CW*.88);im.drawWidth=w;im.drawHeight=w*r
+ t=Table([[im,P(f'({n})',st('en',alignment=TA_LEFT))]],colWidths=[CW*.9,CW*.1]);t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'MIDDLE'),('ALIGN',(0,0),(0,0),'CENTER'),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),1),('BOTTOMPADDING',(0,0),(-1,-1),1)]))
+ return t
+def fig(name,cap):
+ p=F/name
+ if not p.exists():return P(f'<i>[Figure {name} not available yet: its results are not finished.]</i>',CAP)
+ im=Image(str(p));r=im.imageHeight/im.imageWidth;im.drawWidth=CW;im.drawHeight=CW*r;return KeepTogether([im,Spacer(1,2),P(cap,CAP)])
+def tab(rows,cap,widths,head=1):
+ t=Table([[P(str(c),TL if j==0 else TC) for j,c in enumerate(r)] for r in rows],colWidths=widths,hAlign='CENTER')
+ t.setStyle(TableStyle([('LINEABOVE',(0,0),(-1,0),.8,colors.black),('LINEBELOW',(0,head-1),(-1,head-1),.5,colors.black),('LINEBELOW',(0,-1),(-1,-1),.8,colors.black),('TOPPADDING',(0,0),(-1,-1),.6),('BOTTOMPADDING',(0,0),(-1,-1),.6),('LEFTPADDING',(0,0),(-1,-1),1.2),('RIGHTPADDING',(0,0),(-1,-1),1.2),('VALIGN',(0,0),(-1,-1),'MIDDLE')]))
+ return KeepTogether([P(cap,CAP),t,Spacer(1,6)])
+def rd(n):
+ p=D/n;return pd.read_csv(p) if p.exists() and p.stat().st_size>1 else None
+f1=lambda x:'–' if x is None or (isinstance(x,float) and math.isnan(x)) else f'{x:.1f}';f2=lambda x:'–' if x is None or (isinstance(x,float) and math.isnan(x)) else f'{x:.2f}';sg=lambda x:'–' if x is None or (isinstance(x,float) and math.isnan(x)) else f'{x:+.2f}'
+DSN={'cifar10':'CIFAR-10','cifar100':'CIFAR-100'};MN={'resnet':'ResNet','memory_fixed':'Mem-fixed','memory_learned':'Mem-learned','lm_resnet':'LM-ResNet','momentum':'Momentum','aig':'ConvNet-AIG'}
+PEND='<i>[pending: these runs are not finished; this paragraph is filled in when the report is rebuilt.]</i>'
+# ---------------- numbers
+mac=rd('macs.csv');gg=rd('gate_groups.csv');gp=rd('gate_primary_gate_vs_random.csv');go=rd('gate_oracle_vs_random.csv');gs=rd('gate_secondary_memory_vs_resnet_drop.csv')
+sg_=rd('gate_sd_groups.csv');tg=rd('train_groups.csv');pt=rd('paired_train.csv');aig=rd('aig_eval.csv');cs=rd('coefficients_summary.csv');gb=rd('gate_blocks.csv')
+def mrow(a,k):r=mac[mac.arch==a];return float(r[k].iloc[0])
+r20=mrow('ResNet-20','conv_linear_macs');r32=mrow('ResNet-32','conv_linear_macs');br32=mrow('ResNet-32','eligible_branch_macs')
+def ga(G,ds,m,gate,rate,col='accuracy_mean'):
+ if G is None:return float('nan')
+ r=G[(G.dataset==ds)&(G.method==m)&(G.gate==gate)&(np.isclose(G.rate,rate))];return float(r[col].iloc[0]) if len(r) else float('nan')
+def tr(root,ds,m,col='test_mean'):
+ if tg is None:return float('nan')
+ r=tg[(tg.root==root)&(tg.dataset==ds)&(tg.method==m)];return float(r[col].iloc[0]) if len(r) else float('nan')
+def pr(tid,ds,a,b,metric='test',col='mean'):
+ if pt is None or not len(pt):return float('nan')
+ r=pt[(pt.test_id==tid)&(pt.dataset==ds)&(pt.a==a)&(pt.b==b)&(pt.metric==metric)];return r[col].iloc[0] if len(r) else float('nan')
+# ---------------- document
+doc=BaseDocTemplate(str(O/'compute_v1_report.pdf'),pagesize=A4,leftMargin=M,rightMargin=M,topMargin=M,bottomMargin=M,title='Can depth history reduce computation? (compute_v1 report)',author='reading report')
+def foot(c,d):c.saveState();c.setFont('S',7.5);c.drawCentredString(W/2,9*mm,f'Reading report, built {datetime.date.today()} from depth_memory_study/compute_v1 (pilot) — {d.page}');c.restoreState()
+spec=importlib.util.spec_from_file_location('disc',O/'discussion.py');DISC=importlib.util.module_from_spec(spec)
+if (O/'discussion.py').exists():spec.loader.exec_module(DISC)
+ABSTRACT=getattr(DISC,'ABSTRACT',None)
+s=[P('Can Within-Image Depth History Reduce Computation in Residual CNNs?<br/>Training-Free Gating, Stochastic Depth and Shallow History Networks',T),P('Jirayus Lapamnuaypol',AU),P('Tokyo City University — internal reading report for deciding the next step (pilot results; not for submission)',AF)]
+s+=[P('<b>Abstract.</b> '+(ABSTRACT or "Phases 1–4 of this study showed that a within-image depth memory in the shortcut of a ResNet does not raise accuracy, although trained networks come to rely on it. Here we ask a different question: can the history of activations along depth let a network <i>do less work</i> at the same accuracy? We test three mechanisms. (A) A training-free, per-image gate that skips a residual block when the change of its input relative to earlier blocks (an exponential moving average, EMA, or the previous block's input) is small, compared with a random gate at the same rate, an oracle, and static block-removal baselines from the literature. (B) Training with stochastic depth, so that skipping is in-distribution, with and without memory, against ConvNet-AIG. (C) Replacing depth by history: ResNet-20 with memory, LM-ResNet and Momentum ResNet against ResNet-20 and ResNet-32. For each mechanism we derive when it should work and state the assumption it rests on. "+PEND),AB),Spacer(1,4)]
+TH=sum(f.wrap(W-2*M,H)[1]+f.getSpaceBefore()+f.getSpaceAfter() for f in s)+10
+doc.addPageTemplates([PageTemplate('first',[Frame(M,H-M-TH,W-2*M,TH,id='top'),Frame(M,M,CW,H-2*M-TH,id='l1'),Frame(M+CW+G,M,CW,H-2*M-TH,id='r1')],onPage=foot),PageTemplate('rest',[Frame(M,M,CW,H-2*M,id='l'),Frame(M+CW+G,M,CW,H-2*M,id='r')],onPage=foot)])
+s=[NextPageTemplate('rest')]+s+[FrameBreak()]
+# ================= 1 Introduction
+s+=[P('1. Introduction',H1),
+P("A residual network computes x<sub>l+1</sub> = ReLU(x<sub>l</sub> + F<sub>l</sub>(x<sub>l</sub>)) for every block l and every image, whatever the image. Many images are easy, and many blocks change the representation only a little: deleting single blocks of a trained ResNet costs little accuracy [9], and the blocks of a stage refine one representation step by step rather than computing new features [10,11]. If we could tell, <i>before</i> running a block, that it will change the representation little for this image, we could skip it and save its cost."),
+P("Our earlier phases (1–4) studied a within-image depth memory: a running average M of block inputs along depth that is mixed into the shortcut. The memory did not improve accuracy (all 19 memory-vs-ResNet cells within about ±0.7 pp; none survives Holm), but networks trained with it depend on it strongly, and the learned coefficients form a reproducible pattern [Sec. 2.5]. A memory that does not add accuracy might still be useful in another way: it is a cheap summary of where the representation has been, so it might tell us <i>where it is going</i>, and therefore whether the next block is needed."),
+P("We turn this into three testable mechanisms, from cheapest to most expensive:"),
+P("<b>(A) History as a skip signal (no training).</b> Score each image at each block by how much its input has moved relative to earlier blocks; skip the block when the score is small. If small recent movement predicts a small next update, this gate should beat a random gate that skips the same fraction of blocks."),
+P("<b>(B) History as a substitute for a skipped block.</b> Train with stochastic depth [12] so that skipping is not a train/test mismatch. With memory in the shortcut, a skipped block is replaced not by the identity but by a combination of the current input and the history, which can extrapolate the missing update. If it does, memory networks should lose less accuracy than ResNets when blocks are removed."),
+P("<b>(C) History as a replacement for depth.</b> If history gives each block more information, fewer blocks might be enough. LM-ResNet [16] claims more than 50% depth compression from a closely related two-step block. We test whether ResNet-20 with history matches ResNet-32 (41% fewer MACs)."),
+P("For each mechanism we give the mathematical argument for why it should work (Section 3), so that a negative result can be read as a failure of a stated assumption, not just as \"no effect\". This report contains the pilot (CIFAR-100, three seeds for B and C; all 30 checkpoints for A); scale-up is a decision for after reading it.")]
+# ================= 2 Literature
+s+=[P('2. Literature review',H1),P('2.1 Conditional computation along depth',H2),
+P("Adaptive computation time (ACT) [1] lets a recurrent network learn how many steps to take per input through a halting unit and a ponder cost; spatially adaptive computation time (SACT) [2] applies the same idea to the blocks of a ResNet, per spatial position. Early-exit networks attach classifiers to intermediate layers and stop when one is confident (BranchyNet [3], MSDNet [4]). Block-skipping networks keep the full classifier and learn a per-image gate for each block: SkipNet [5] trains gates with a hybrid of supervised and reinforcement learning; BlockDrop [6] uses a policy network that chooses all blocks at once from the input image; ConvNet-AIG [7] uses a small gate per block on the pooled block input, trained with the Gumbel-softmax straight-through estimator and a target-rate loss, and reports that ResNet-50 with gates keeps accuracy at about one third less computation on ImageNet. A survey is given in [8]. All of these <i>learn</i> the gate jointly with, or after, the network; they decide from the <i>current</i> input (or the image), not from a history along depth."),
+P('2.2 Residual networks as ensembles and iterative refinement',H2),
+P("Veit et al. [9] found that removing one block from a trained ResNet barely changes accuracy, whereas removing a layer from VGG is catastrophic, and read ResNets as ensembles of many paths of different lengths. Greff et al. [10] and Jastrzębski et al. [11] argue that blocks within a stage perform <i>iterative refinement</i>: each block moves the representation a small step in a direction that reduces the loss, so successive updates are small and similar. This is the assumption behind our gate (A): if updates are small and change slowly along depth, the recent update predicts the next one. Stochastic depth [12] drops whole blocks at random during training and uses the full network at test time; LayerDrop [13] does the same for Transformers so that layers can be pruned at inference without fine-tuning."),
+P('2.3 Training-free layer skipping in large language models',H2),
+P("The closest recent work to (A) comes from language models. ShortGPT [14] measures a \"block influence\" 1 − cos(h<sub>l</sub>, h<sub>l+1</sub>) on calibration data and removes the most identity-like layers for all inputs (a static rule; our <i>sim-rank</i> baseline). Gromov et al. [15] show that a large fraction of the deeper layers of LLMs can be removed with little loss after a short healing fine-tune. CALM [17] stops computation per token when the hidden state saturates, i.e. when consecutive layers' states are nearly parallel — a per-input history signal similar to our <i>prev</i> score, used for early exit instead of skipping. LayerSkip [18] trains with layer dropout and an early-exit loss so that early exits and self-speculative decoding work; Mixture-of-Depths [19] learns a router that lets only some tokens pass through each block. To our knowledge, a training-free, per-image gate that skips individual residual blocks of a CNN using an EMA of earlier block inputs has not been tested; the closest static analogue is ShortGPT and the closest dynamic one is CALM."),
+P('2.4 Depth as time: ODE and multistep views',H2),
+P("A residual block x<sub>l+1</sub> = x<sub>l</sub> + hf(x<sub>l</sub>) is one forward-Euler step of an ordinary differential equation [20,21,22]. Lu et al. [16] noted that other integrators give other architectures; their LM-ResNet uses a linear two-step method, x<sub>l+1</sub> = (1−k<sub>l</sub>)x<sub>l</sub> + k<sub>l</sub>x<sub>l−1</sub> + F<sub>l</sub>(x<sub>l</sub>), with one learned scalar k<sub>l</sub> per block, and reports the same accuracy as ResNet with less than half the depth on CIFAR. Our memory block with write rate η = 1 is exactly this block (β ≡ k). The LM-ResNet gains, however, are single runs against baselines taken from other papers, and part of them coincides with a switch to pre-activation [Sec. 2.5]. Momentum ResNets [23] add a velocity, v<sub>l+1</sub> = γv<sub>l</sub> + (1−γ)F(x<sub>l</sub>), x<sub>l+1</sub> = x<sub>l</sub> + v<sub>l+1</sub>, mainly to make the network invertible and save activation memory; with ten seeds they match but do not beat ResNet on CIFAR."),
+P('2.5 Our earlier phases',H2),
+P("Phase 1–4 results (ResNet-32/62/110, CIFAR-10/100, five seeds, 100 epochs; corrected read M<sub>l−1</sub>): memory changes test accuracy by at most a few tenths of a pp; 6 of 19 memory-vs-ResNet cells have a 90% CI above zero (all CIFAR-100, +0.35 to +0.73 pp), none after Holm. Bypassing the memory read at test time costs 47–77 pp, i.e. the networks co-adapt to it. Learned coefficients converge, in the last CIFAR-100 stage, to η → 1, β → +1, a shortcut from the previous block's input. Replacing 25–50% of blocks by 1×1 linear maps works no better with memory than without (CIFAR-100 50%: −1.0 to −1.8 pp), and memory costs about 1.7–1.9× latency at batch 1 because its element-wise operations are not fused. These two facts point <i>against</i> mechanisms B and C, and must be weighed with the new results."),
+tab([['Idea','Closest prior work','What is new here'],['A','SkipNet, BlockDrop, ConvNet-AIG (learned gates); ShortGPT (static similarity); CALM (per-token saturation exit)','Training-free per-image block skipping from a depth-EMA score in CNNs, with a rate-matched random control'],['B','Stochastic depth, LayerDrop, LayerSkip','Memory shortcut as a substitute for a dropped block'],['C','LM-ResNet, Momentum ResNet','Controlled same-recipe, multi-seed check of the depth-compression claim']],'<b>Table 1.</b> Position of the three tests relative to prior work.',[CW*.1,CW*.47,CW*.43])]
+# ================= 3 Methods (theory first)
+s+=[P('3. Methods: how each mechanism should work',H1),P('3.1 Setting and cost',H2),
+P("All models are post-activation CIFAR ResNets with three stages of n blocks (n = 5: ResNet-32, n = 3: ResNet-20) and widths 16/32/64. The first block of each stage changes resolution or width (\"entry block\"); it is never skipped and resets every history. The other blocks are <i>eligible</i>. An eligible block of a ResNet computes"),
+eq(r'x_{l+1}=\sigma\left(x_l+F_l(x_l)\right),\qquad F_l(x)=\mathrm{BN}(W_2*\sigma(\mathrm{BN}(W_1*x))),'),
+P("with σ = ReLU. The memory block of phases 1–4 keeps a state M along depth and replaces the identity shortcut x<sub>l</sub> by S<sub>l</sub>:"),
+eq(r'M_l=(1-\eta_l)M_{l-1}+\eta_l x_l,\quad S_l=(1-\beta_l)x_l+\beta_l M_{l-1},\quad x_{l+1}=\sigma(F_l(x_l)+S_l).'),
+P("η<sub>l</sub> = sigmoid(·), β<sub>l</sub> = tanh(·) are learned scalars (Mem-learned) or fixed at 0.5 (Mem-fixed). Unrolling the write gives a form that we use throughout. Let Δ<sub>l</sub> = x<sub>l</sub> − x<sub>l−1</sub> be the update made by block l−1. From M<sub>l−1</sub> = (1−η)M<sub>l−2</sub> + ηx<sub>l−1</sub> we get x<sub>l</sub> − M<sub>l−1</sub> = Δ<sub>l</sub> + (1−η)(x<sub>l−1</sub> − M<sub>l−2</sub>), which for constant η unrolls to"),
+eq(r'x_l-M_{l-1}=\sum_{j\geq 0}(1-\eta)^{j}\,\Delta_{l-j}\ \Rightarrow\ S_l=x_l-\beta\sum_{j\geq 0}(1-\eta)^{j}\Delta_{l-j},'),
+P("(sum up to the stage entry, plus a term from the entry block's projected input). The memory shortcut is the identity plus an exponentially weighted sum of past updates: with β &lt; 0 it <i>continues</i> the recent motion (heavy-ball momentum with coefficient 1 − η), with β &gt; 0 it <i>damps</i> it. At η = 1 only the last update remains, S<sub>l</sub> = x<sub>l</sub> − βΔ<sub>l</sub>, which is the LM-ResNet block with k = β."),
+P(f"<b>Cost.</b> The branch F<sub>l</sub> at resolution H×W with C channels costs 2·9·C<sup>2</sup>HW multiply-accumulates (MACs). For one 32×32 image, ResNet-32 costs {r32/1e6:.1f} M conv+linear MACs, of which {br32/1e6:.1f} M ({100*br32/r32:.0f}%) are in eligible branches; ResNet-20 costs {r20/1e6:.1f} M ({100*r20/r32:.0f}% of ResNet-32). Skipping a block saves its branch; the memory read/write adds only element-wise operations (not counted as MACs, but not free in latency [Sec. 2.5]). A history-based gate adds two norms per block."),
+P('3.2 Mechanism A: why a small recent update predicts a cheap skip',H2),
+P("<b>Error of one skip.</b> Skipping block l replaces x<sub>l+1</sub> by x̃<sub>l+1</sub> = σ(S<sub>l</sub>). In a ResNet S<sub>l</sub> = x<sub>l</sub> ≥ 0 (it is the output of a ReLU), so x̃<sub>l+1</sub> = x<sub>l</sub>. Because σ is 1-Lipschitz,"),
+eq(r'\|x_{l+1}-\tilde x_{l+1}\|=\|\sigma(x_l+F_l(x_l))-\sigma(x_l)\|\leq\|F_l(x_l)\|.'),
+P("If the rest of the network Φ<sub>l+1</sub> (blocks l+1…L and the classifier) is K<sub>l+1</sub>-Lipschitz, the logits move by at most K<sub>l+1</sub>‖F<sub>l</sub>(x<sub>l</sub>)‖. So the relative branch norm ρ<sub>l</sub> = ‖F<sub>l</sub>(x<sub>l</sub>)‖/‖x<sub>l</sub>‖ is a per-image bound on the harm of skipping. It is our <b>oracle</b> score; it cannot save anything, because computing it requires running the branch, but it shows how good a score of this kind can be."),
+P("<b>Predicting ρ<sub>l</sub> from history.</b> Under the iterative-refinement / ODE view [10,11,20], x<sub>l+1</sub> = x<sub>l</sub> + hf(x<sub>l</sub>, t<sub>l</sub>) with f Lipschitz in x (constant L<sub>x</sub>) and in t (constant L<sub>t</sub>). Then consecutive updates differ only by a higher-order term:"),
+eq(r'|\,\|F_l(x_l)\|-\|F_{l-1}(x_{l-1})\|\,|\leq h\left(L_x\|\Delta_l\|+L_t h\right)=O(h^2),'),
+P("while each update itself is O(h). In a ResNet the previous update is observable without running block l: Δ<sub>l</sub> = σ(x<sub>l−1</sub> + F<sub>l−1</sub>) − x<sub>l−1</sub>, and ‖Δ<sub>l</sub>‖ = ‖F<sub>l−1</sub>(x<sub>l−1</sub>)‖ wherever the ReLU does not clip. Hence the <b>prev</b> score"),
+eq(r's^{\mathrm{prev}}_l=\frac{\|x_l-x_{l-1}\|}{\|x_l\|}\approx\rho_{l-1}\approx\rho_l .'),
+P("The <b>EMA</b> score uses a shadow average E<sub>l</sub> = ½E<sub>l−1</sub> + ½x<sub>l</sub> (η = 0.5, reset at the stage entry), computable for every model. By the same unrolling as Eq. (3),"),
+eq(r's^{\mathrm{ema}}_l=\frac{\|x_l-E_{l-1}\|}{\|x_l\|},\qquad x_l-E_{l-1}=\sum_{j\geq0}2^{-j}\Delta_{l-j},'),
+P("a low-pass filtered history of updates. It has lower variance than s<sup>prev</sup> if updates fluctuate from block to block, and more bias if the update size changes quickly with depth. For Mem-fixed (η = 0.5) E is exactly the network's own memory, so the gate reads a state the network already keeps."),
+P("<b>Why compare with a rate-matched random gate.</b> The gate skips block l for image i if s<sub>l</sub>(i) &lt; τ<sub>l</sub>(p), where τ<sub>l</sub>(p) is the p-quantile of the score on calibration images (earlier blocks already gated). Let q<sub>l</sub> be the realized skip rate and h<sub>l</sub> the harm of skipping block l. To first order (harms add), the expected loss of accuracy is"),
+eq(r'\mathbb{E}[\mathrm{harm}]_{\mathrm{random}}=\sum_l q_l\,\mathbb{E}[h_l],\qquad \mathbb{E}[\mathrm{harm}]_{\mathrm{gate}}=\sum_l q_l\,\mathbb{E}[h_l\mid s_l<\tau_l].'),
+P("Both skip the same expected number of blocks, so both have the same MACs. The gate is better exactly when E[h<sub>l</sub> | s<sub>l</sub> &lt; τ<sub>l</sub>] &lt; E[h<sub>l</sub>], i.e. when harm is positively associated with the score. The gate-minus-random accuracy is therefore a direct test of the assumption in Eqs. (6)–(7), independent of how large the absolute drop is."),
+P("<b>When the argument fails.</b> (i) The networks were not trained to skip: harms do not add, errors compound through later blocks, and batch-norm statistics see inputs they were not fitted on, so absolute drops can be large even if the score ranks images well. (ii) Updates need not be smooth along depth: an entry block followed by one or two eligible blocks may change role from block to block. (iii) In memory models S<sub>l</sub> ≠ x<sub>l</sub>, so the skip error is ‖σ(F + S) − σ(S)‖ ≤ ‖F‖ but S itself already carries history (see B)."),
+P("<b>Static baselines.</b> <i>Late</i> and <i>distributed</i> remove a fixed 25%/50% of eligible blocks for all images. <i>Sim-rank</i> (ShortGPT-style [14]) removes the blocks with the highest mean cos(x<sub>l</sub>, x<sub>l+1</sub>) on calibration data; <i>lesion-rank</i> (Veit et al. [9]) removes the blocks whose single deletion costs least on calibration data. A per-image gate must beat these to be worth its overhead."),
+P('3.3 Mechanism B: memory as a predictor of a dropped update',H2),
+P("<b>Stochastic depth.</b> During training, block l is kept for each image with probability s<sub>l</sub>, with the linear rule s<sub>k</sub> = 1 − (k/N)(1 − p<sub>L</sub>) for the k-th of N eligible blocks, p<sub>L</sub> = 0.5 [12]. With inverted scaling,"),
+eq(r'x_{l+1}=\sigma\!\left(S_l+\frac{b_l}{s_l}F_l(x_l)\right),\ b_l\sim\mathrm{Bern}(s_l),\quad \mathbb{E}\!\left[\frac{b_l}{s_l}F_l\right]=F_l,'),
+P("so the pre-activation is unbiased and evaluation uses F<sub>l</sub> unscaled. The network is trained on the ensemble of 2<sup>N</sup> sub-networks; the mean survival is 1 − (1 − p<sub>L</sub>)(N+1)/(2N) = 0.73 for N = 12, so removing about a quarter of the blocks at test time is in-distribution."),
+P("<b>Why memory could make dropping cheaper.</b> A dropped block outputs σ(S<sub>l</sub>). In a ResNet that is x<sub>l</sub>: the missing update hf(x<sub>l</sub>) is lost, an O(h) error. With the memory shortcut (Eq. 3) at η = 1, β = −1, S<sub>l</sub> = x<sub>l</sub> + Δ<sub>l</sub> = 2x<sub>l</sub> − x<sub>l−1</sub>: the dropped update is replaced by the previous one, a linear extrapolation. Its error is"),
+eq(r'\|hf(x_l,t_l)-\Delta_l\|=\|hf(x_l,t_l)-hf(x_{l-1},t_{l-1})\|\leq h\left(L_x\|\Delta_l\|+L_t h\right)=O(h^2),'),
+P("one order better than the identity. More generally, β &lt; 0 replaces the missing update by a momentum average of past updates. The same algebra makes two predictions that can fail: Mem-fixed (η = β = 0.5) has S<sub>l</sub> = x<sub>l</sub> − ½Σ2<sup>−j</sup>Δ<sub>l−j</sub>, which moves <i>backwards</i> along the trajectory and should be a worse substitute than the identity; and the phase-4 learned pattern η → 1, β → +1 gives S<sub>l</sub> = x<sub>l−1</sub>, which undoes the previous step (error about 2h). So memory can help B only if training with stochastic depth drives β below zero."),
+P("<b>ConvNet-AIG baseline.</b> A learned per-image gate on the current input [7]: z<sub>l</sub> = W<sub>2</sub>σ(BN(W<sub>1</sub>GAP(x<sub>l</sub>))) (two logits); training uses the Gumbel-softmax straight-through estimator (hard sample forward, softmax gradient backward, temperature 1), evaluation uses argmax; the loss is"),
+eq(r'\mathcal{L}=\mathrm{CE}+\lambda\,\frac{1}{N}\sum_{l}\left(\bar g_l-t\right)^2,\qquad t=0.7,\ \lambda=2,'),
+P("where ḡ<sub>l</sub> is the batch mean of gate l. The target t = 0.7 is close to the mean SD survival (0.73), so AIG and SD models are compared at similar compute. The gate costs about 16C + 32 MACs, negligible."),
+P('3.4 Mechanism C: can history replace depth?',H2),
+P("<b>LM-ResNet as a two-step integrator.</b> Taylor-expanding x<sub>l±1</sub> around x<sub>l</sub> in the LM block x<sub>l+1</sub> = (1−k)x<sub>l</sub> + kx<sub>l−1</sub> + hf(x<sub>l</sub>) gives the modified equation of [16]:"),
+eq(r'(1+k)\,\dot x+\frac{h}{2}(1-k)\,\ddot x=f(x)+O(h^2).'),
+P("Two things follow. First, the block behaves like a damped second-order (inertial) system: history adds momentum. Second, its characteristic polynomial ρ(ξ) = ξ<super>2</super> − (1−k)ξ − k = (ξ−1)(ξ+k) has ρ'(1) = 1 + k, so the scheme is consistent with ẋ = f/(1+k): one block advances the dynamics by an <i>effective step</i> h/(1+k). For k &lt; 0 each block covers more \"time\" than a ResNet block (k = −0.5 doubles it), which is the theoretical source of depth compression. Zero-stability needs the second root −k inside the unit circle, |k| &lt; 1, so the gain and the stability margin trade off: k → −1 gives the largest step and no margin. Note that this is a rescaling, not a higher order of accuracy: the method remains first order."),
+P("<b>Momentum ResNet</b> [23] with v<sub>l+1</sub> = γv<sub>l</sub> + (1−γ)F(x<sub>l</sub>), x<sub>l+1</sub> = σ(x<sub>l</sub> + v<sub>l+1</sub>) is a heavy-ball discretization of εẍ + ẋ = f with ε growing with γ (γ = 0.9). Our memory block is the same family (Eq. 3): an exponentially weighted momentum of past <i>inputs' updates</i> with coefficient 1 − η and sign −β, so all three history variants in C differ only in which past quantity they average and how the weights are parameterized."),
+P("<b>Expected size of the effect, and a structural limit.</b> In ResNet-20 each stage has one entry block and only two eligible blocks, and every history resets at the stage entry. The momentum sums of Eq. (3) and of Momentum ResNet therefore have at most two terms, and the effective-step argument can at most stretch two blocks per stage. If the 12 removed blocks of ResNet-32 mostly add representational capacity rather than integration time, history cannot replace them. C is a check of [16] in a controlled setting: same recipe, same seeds, same splits, one change at a time."),
+P('3.5 Protocol and statistics',H2),
+P("<b>Common recipe</b> (phases 1–4): CIFAR-10/100, fixed class-stratified 45k/5k train/validation split, crop + flip augmentation, SGD momentum 0.9, lr 0.1 cosine, weight decay 5·10<super>−4</super>, batch 128, 100 epochs, checkpoint with best validation accuracy; memory runs use the corrected read M<sub>l−1</sub>."),
+P("<b>A</b>: 30 checkpoints of phase 4 (ResNet, Mem-fixed, Mem-learned × CIFAR-10/100 × seeds 0, 4, 42, 56, 104). Thresholds and static rankings are fitted on validation[:2500]; accuracy is measured on validation[2500:] (2,500 images). Gates: EMA and prev at p = 0.10, 0.25, 0.50; random control: per-image Bernoulli at the gate's realized per-block rate, 3 realizations. A skipped block outputs σ(S<sub>l</sub>) and still writes the memory. Primary: gate − random accuracy, paired over the 5 seeds, 36 contrasts, Holm. The masked forward reproduces each model's own forward exactly (max |Δlogit| = 0)."),
+P("<b>B</b> (pilot): SD × {ResNet, Mem-fixed, Mem-learned} and ConvNet-AIG on ResNet-32, CIFAR-100, seeds 0, 4, 42. <b>C</b> (pilot): ResNet-20 × {ResNet, Mem-fixed, Mem-learned, LM-ResNet (k init U[−0.1, 0], free), Momentum (γ = 0.9)}, CIFAR-100, seeds 0, 4, 42; compared with ResNet-20 and with the phase-4 ResNet-32 ResNet (same seeds). Test accuracy at the best-validation epoch is reported, as in all depth-study tables, with validation accuracy beside it; no choice was made on test values."),
+P("<b>Statistics.</b> Paired same-seed differences, two-sided t-intervals; TOST with margin ±0.5 pp (90% CI) for equivalence questions. With three seeds the 95% half-width is t<sub>0.975,2</sub>·σ<sub>d</sub>/√3 ≈ 2.5σ<sub>d</sub>; for a typical paired SD σ<sub>d</sub> ≈ 0.4 pp that is ±1 pp. Pilot differences below about 1 pp are therefore <i>unresolved</i>, not \"equal\".")]
+# ================= 4 Results
+s+=[P('4. Results',H1),P('4.1 A: training-free history gate',H2)]
+if gg is not None and gp is not None:
+ rows=[['Model','Full','EMA','prev','Rand.','Oracle','Distr.','Sim','Lesion']]
+ for ds in ['cifar10','cifar100']:
+  for m in ['resnet','memory_fixed','memory_learned']:
+   rows.append([f"{'C10' if ds=='cifar10' else 'C100'} {MN[m]}",f1(ga(gg,ds,m,'none',0)),f1(ga(gg,ds,m,'ema',.25)),f1(ga(gg,ds,m,'prev',.25)),f1(ga(gg,ds,m,'random_ema',.25)),f1(ga(gg,ds,m,'oracle',.25)),f1(ga(gg,ds,m,'distributed',.25)),f1(ga(gg,ds,m,'simrank',.25)),f1(ga(gg,ds,m,'lesionrank',.25))])
+ macf=gg[(gg.gate=='ema')&(np.isclose(gg.rate,.25))].mac_fraction_mean;macd=gg[(gg.gate=='distributed')&(np.isclose(gg.rate,.25))].mac_fraction_mean
+ sigp=gp[(gp.p_holm_36<.05)&(gp['mean']>0)];sign=gp[(gp.p_holm_36<.05)&(gp['mean']<0)]
+ s+=[tab(rows,f'<b>Table 2.</b> Validation accuracy (%, validation[2500:], mean over 5 seeds) at a 25% skip level. EMA/prev/oracle: per-image gates at p = 0.25 (realized MACs {macf.min():.2f}–{macf.max():.2f} of full); Rand.: random gate at the EMA gate\'s per-block rates; Distr./Sim/Lesion: static removal of 25% of eligible blocks (MACs {macd.min():.2f}–{macd.max():.2f}).',[CW*.2]+[CW*.1]*8),
+  P(f"Of the 36 primary contrasts (gate − random), {len(sigp)} are positive and {len(sign)} negative after Holm; the mean differences range from {sg(gp['mean'].min())} to {sg(gp['mean'].max())} pp (Fig. 2). The oracle exceeds the random gate by {sg(go['mean'].min())} to {sg(go['mean'].max())} pp." if go is not None else ''),
+  fig('fig_gate_tradeoff.png','<b>Fig. 1.</b> Accuracy against conv+linear MACs on validation[2500:] (mean over 5 seeds). Grey: ResNet, red: Mem-learned; star: full model. Per-image gates at p = 0.10/0.25/0.50; static rules at 25%/50%.'),
+  fig('fig_gate_vs_random.png','<b>Fig. 2.</b> Primary contrast of test A: gate − rate-matched random accuracy (pp), mean and 95% CI over 5 seeds. Circles: EMA gate, open squares: prev gate; colour: p = 0.10, 0.25, 0.50 (dark to light).')]
+ if gs is not None:
+  e25=gs[gs.condition=='ema_p0.25'];s+=[P(f"<b>Memory vs ResNet as a signal.</b> At the EMA gate with p = 0.25, the accuracy drop of memory models minus that of ResNet is {', '.join(f'{sg(r.mean)} pp ({DSN[r.dataset]} {MN[r.method]})' for r in e25.itertuples())} (paired over seeds).")]
+ if hasattr(DISC,'RESULTS_A'):s+=[P(x) for x in DISC.RESULTS_A]
+else:s+=[P(PEND)]
+s+=[P('4.2 B: training to skip',H2)]
+if tg is not None and len(tg[tg.root=='results_sd']):
+ rows=[['Model (C100, ResNet-32)','core (no SD)','SD-trained','SD − core','n']]
+ for m in ['resnet','memory_fixed','memory_learned']:rows.append([MN[m],f"{tr('results_prev','cifar100',m):.2f}",f"{tr('results_sd','cifar100',m):.2f}",sg(pr('B: SD - core','cifar100',m,m)),str(int(tr('results_sd','cifar100',m,'n')) if not math.isnan(tr('results_sd','cifar100',m,'n')) else '–')])
+ if aig is not None and len(aig):rows.append(['ConvNet-AIG (t = 0.7)','',f"{tr('results_aig','cifar100','aig'):.2f}",sg(pr('B: AIG - core ResNet','cifar100','aig','resnet')),str(len(aig))])
+ s+=[tab(rows,'<b>Table 3.</b> Full-model test accuracy (%) at the best-validation epoch; SD − core paired over the common seeds (core: phase-4 5-seed models; difference only over seeds 0, 4, 42). The AIG row runs its gates (it is not a full model).',[CW*.36,CW*.16,CW*.16,CW*.18,CW*.14])]
+ if aig is not None and len(aig):s+=[P(f"ConvNet-AIG keeps on average {100*aig.mean_open.mean():.1f}% of the eligible blocks open per image on validation[2500:] ({aig.mac_fraction.mean():.3f} of full MACs) at {aig.eval_accuracy.mean():.2f}% accuracy (SD {aig.eval_accuracy.std():.2f}, {len(aig)} seeds).")]
+ if sg_ is not None:
+  rows=[['Model','Full','Distr. 25%','Distr. 50%','EMA p.25','EMA p.5']]
+  for m in ['resnet','memory_fixed','memory_learned']:rows.append([MN[m]]+[f1(ga(sg_,'cifar100',m,*x)) for x in [('none',0),('distributed',.25),('distributed',.5),('ema',.25),('ema',.5)]])
+  s+=[tab(rows,'<b>Table 4.</b> SD-trained models under skipping (validation[2500:], %, mean over seeds).',[CW*.28]+[CW*.144]*5),fig('fig_gate_sd_tradeoff.png','<b>Fig. 3.</b> As Fig. 1, for the stochastic-depth models.')]
+ else:s+=[P("<i>[Skipping evaluation of the SD checkpoints (protocol A on results_sd, \"gate-sd\") has not been run; it is needed for the primary B contrast drop(memory+SD) − drop(ResNet+SD).]</i>")]
+ if hasattr(DISC,'RESULTS_B'):s+=[P(x) for x in DISC.RESULTS_B]
+else:s+=[P(PEND)]
+s+=[P('4.3 C: history instead of depth',H2)]
+if tg is not None and len(tg[tg.root.isin(['results_shallow_b3','results_hist_b3'])]):
+ rows=[['C100 model','Test','Val.','− R20 ResNet','− R32 ResNet','TOST vs R32']]
+ for m in ['resnet','memory_fixed','memory_learned','lm_resnet','momentum']:
+  root='results_hist_b3' if m in ['lm_resnet','momentum'] else 'results_shallow_b3';v=tr(root,'cifar100',m)
+  if math.isnan(v):continue
+  rows.append([f'R20 {MN[m]}',f"{v:.2f}±{tr(root,'cifar100',m,'test_sd'):.2f}",f"{tr(root,'cifar100',m,'val_mean'):.2f}",'' if m=='resnet' else sg(pr('C: R20 x - R20 ResNet','cifar100',m,'resnet')),sg(pr('C: R20 x - R32 ResNet','cifar100',m,'resnet')),str(pr('C: R20 x - R32 ResNet','cifar100',m,'resnet',col='verdict'))])
+ rows.append(['R32 ResNet (5 seeds)',f"{tr('results_prev','cifar100','resnet'):.2f}±{tr('results_prev','cifar100','resnet','test_sd'):.2f}",f"{tr('results_prev','cifar100','resnet','val_mean'):.2f}",'','',''])
+ s+=[tab(rows,f'<b>Table 5.</b> ResNet-20 variants on CIFAR-100 (test accuracy %, mean ± SD; paired differences in pp over common seeds; TOST margin ±0.5 pp). ResNet-20 has {100*r20/r32:.0f}% of the MACs of ResNet-32.',[CW*.27,CW*.17,CW*.1,CW*.15,CW*.15,CW*.16]),
+  fig('fig_depth_curve.png','<b>Fig. 4.</b> Test accuracy against depth (mean ± SD over seeds; ResNet-20: pilot, 3 seeds; ResNet-32/62: phase 4, 5 seeds).')]
+ if cs is not None:
+  lm=cs[(cs.method=='lm_resnet')&(cs.dataset=='cifar100')]
+  if len(lm):s+=[P('Learned LM-ResNet k per eligible block: '+', '.join(f"block {int(r.block)}: {r.beta_mean:+.2f}" for r in lm.itertuples())+' (mean over seeds; k = β in the coefficient file).')]
+ if hasattr(DISC,'RESULTS_C'):s+=[P(x) for x in DISC.RESULTS_C]
+else:s+=[P(PEND)]
+# ================= 5 Discussion / decision
+s+=[P('5. Discussion and options for the next step',H1)]
+s+=[P(x) for x in getattr(DISC,'DISCUSSION',[PEND])]
+if hasattr(DISC,'OPTIONS'):
+ s+=[tab([['Option','What it would show','Cost']]+DISC.OPTIONS,'<b>Table 6.</b> Options for the next step.',[CW*.3,CW*.5,CW*.2])]
+s+=[P('<b>Limitations.</b> CIFAR only; one backbone family; three seeds for B and C (effects below ~1 pp unresolved); test A uses networks not trained to skip; MAC counts ignore element-wise and gate overhead, and batch-1 latency on the shared GPU was not measured here.')]
+refs=["A. Graves, \"Adaptive computation time for recurrent neural networks,\" arXiv:1603.08983, 2016.",
+"M. Figurnov et al., \"Spatially adaptive computation time for residual networks,\" CVPR 2017.",
+"S. Teerapittayanon, B. McDanel, H. T. Kung, \"BranchyNet: Fast inference via early exiting from deep neural networks,\" ICPR 2016.",
+"G. Huang et al., \"Multi-scale dense networks for resource efficient image classification,\" ICLR 2018.",
+"X. Wang, F. Yu, Z.-Y. Dou, T. Darrell, J. E. Gonzalez, \"SkipNet: Learning dynamic routing in convolutional networks,\" ECCV 2018.",
+"Z. Wu et al., \"BlockDrop: Dynamic inference paths in residual networks,\" CVPR 2018.",
+"A. Veit, S. Belongie, \"Convolutional networks with adaptive inference graphs,\" ECCV 2018.",
+"Y. Han et al., \"Dynamic neural networks: A survey,\" IEEE TPAMI, 2021.",
+"A. Veit, M. Wilber, S. Belongie, \"Residual networks behave like ensembles of relatively shallow networks,\" NeurIPS 2016.",
+"K. Greff, R. K. Srivastava, J. Schmidhuber, \"Highway and residual networks learn unrolled iterative estimation,\" ICLR 2017.",
+"S. Jastrzębski et al., \"Residual connections encourage iterative inference,\" ICLR 2018.",
+"G. Huang, Y. Sun, Z. Liu, D. Sedra, K. Q. Weinberger, \"Deep networks with stochastic depth,\" ECCV 2016.",
+"A. Fan, E. Grave, A. Joulin, \"Reducing Transformer depth on demand with structured dropout,\" ICLR 2020.",
+"X. Men et al., \"ShortGPT: Layers in large language models are more redundant than you expect,\" arXiv:2403.03853, 2024.",
+"A. Gromov et al., \"The unreasonable ineffectiveness of the deeper layers,\" arXiv:2403.17887, 2024.",
+"Y. Lu, A. Zhong, Q. Li, B. Dong, \"Beyond finite layer neural networks: Bridging deep architectures and numerical differential equations,\" ICML 2018.",
+"T. Schuster et al., \"Confident adaptive language modeling,\" NeurIPS 2022.",
+"M. Elhoushi et al., \"LayerSkip: Enabling early exit inference and self-speculative decoding,\" ACL 2024.",
+"D. Raposo et al., \"Mixture-of-Depths: Dynamically allocating compute in transformer-based language models,\" arXiv:2404.02258, 2024.",
+"E. Haber, L. Ruthotto, \"Stable architectures for deep neural networks,\" Inverse Problems, 2017.",
+"W. E, \"A proposal on machine learning via dynamical systems,\" Commun. Math. Stat., 2017.",
+"R. T. Q. Chen, Y. Rubanova, J. Bettencourt, D. Duvenaud, \"Neural ordinary differential equations,\" NeurIPS 2018.",
+"M. E. Sander, P. Ablin, M. Blondel, G. Peyré, \"Momentum residual neural networks,\" ICML 2021."]
+s+=[P('References',H1)]+[P(f'[{i+1}] {r}',REF) for i,r in enumerate(refs)]
+doc.build(s);print('wrote',O/'compute_v1_report.pdf')

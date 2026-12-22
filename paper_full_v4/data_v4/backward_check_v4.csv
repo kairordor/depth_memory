@@ -1,0 +1,9 @@
+quantity,max_rel_error
+bounded read: dL/d rho_beta (sigmoid),7.8e-16
+bounded read: dL/d rho_eta (mu recursion),0.0e+00
+bounded read: last-block dL/d eta = 0,0.0e+00
+router: dL/dw,1.3e-16
+router: dL/dc,0.0e+00
+router + unscaled drop: g_l = 2s m J^T delta + delta + w dL/dl / HW,1.2e-16
+smoothness: dOmega/dr_l,1.6e-16
+smoothness: dOmega/dx_l (denominator),2.1e-16

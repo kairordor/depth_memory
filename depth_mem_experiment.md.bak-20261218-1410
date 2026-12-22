@@ -1,0 +1,471 @@
+<!--
+depth_mem_experiment.md — progress report on compute_v1 ("can depth history reduce computation?"), two-column paper layout.
+Written 2026-12-17 (Claude, jem's request). Read-only on all results. Results are filled in after the compute_v1 pilot ends
+(gate A, pilot-b, pilot-c); until then they show as [[RESULT: ...]] placeholders.
+Layout: each "##" section is one paper section and "$$...$$" are display equations, so the file converts to a two-column LaTeX/PDF
+(pandoc -V classoption=twocolumn, or the paper_twocol_v1/build_pdf.py style) without edits.
+-->
+
+# Can Within-Image Depth History Reduce Computation in Residual CNNs?
+## A progress report on the `compute_v1` pilot
+
+**Jirayus Lapamnuaypol, Kenya Jin'no** — Tokyo City University
+*Internal progress report, 17 December 2026. Not for submission. Numbers are validation unless marked "test".*
+
+---
+
+**Abstract.** Phases 1–4 of the depth-memory study showed that a within-image memory carried from block to block of a
+residual CNN does not reliably raise accuracy, although trained networks come to rely on it heavily. This report asks a
+different question: can the same depth history let a network **do less work** at equal accuracy? We test three routes.
+(A) *History as a skip signal:* a training-free, per-image gate that skips block $l$ when the block input has changed little
+relative to its recent history, applied to 30 trained ResNet-32 checkpoints and compared with a random skip at the same
+realized rate, an oracle, and static and prior ranking baselines (similarity rank, lesion rank).
+(B) *History as a substitute for a dropped block:* ResNet-32 trained with stochastic depth, with and without memory, against
+ConvNet-AIG. (C) *History as a substitute for depth:* ResNet-20 with memory, LM-ResNet and Momentum ResNet against ResNet-20
+and ResNet-32. For each route the Methods section derives, from the iterative-refinement and linear-multistep views of
+residual networks, *why* history should help and *which assumption* has to hold. [[RESULT: one-sentence outcome per route]].
+
+---
+
+## 1. Introduction
+
+A residual block computes $x_{l+1}=\mathrm{ReLU}(F_l(x_l)+x_l)$. Each block therefore sees only its own input. Information from
+earlier blocks reaches it only through the chain of additions. In earlier phases of this study we gave each block a second
+input: a scalar-weighted exponential moving average (EMA) of the earlier block inputs of the same image, reset at every stage.
+Over 150 core runs (CIFAR-10/100, ResNet-32, batch 16/32/128, five seeds) and deeper ResNet-62/110 controls, the memory
+networks stayed within about ±0.5 pp of ResNet. No memory-versus-ResNet difference survived a Holm adjustment (6 of 19
+CIFAR-100 cells had a 90 % CI above zero, +0.35 to +0.73 pp; minimum adjusted $p=0.08$). Yet switching the memory read off
+cost 21.6–77.1 pp, and mixing memories across images cost up to 82.8 pp. The networks *rely* on the memory without being
+*helped* by it. This is the retrain-versus-lesion distinction known from ROAR and network-pruning work [1, 2].
+
+Accuracy is only one axis. The literature on adaptive computation shows that many residual blocks can be skipped per input
+with little loss: a ResNet behaves like an ensemble of shallow paths [3], and a learned gate can skip 20–40 % of blocks per
+image [4–6]. The question is therefore whether depth history is useful as **information about computation**. Three things it
+could do:
+
+1. **Signal.** If the representation has stopped changing across the last blocks, the next block probably adds little. The
+   history then tells a gate, *before* the block runs, that it can be skipped (Test A).
+2. **Substitute.** When a block is skipped, the memory shortcut still carries a summary of earlier inputs. Under a
+   smooth-trajectory assumption, a negative read coefficient turns it into a first-order *estimate* of the missing residual
+   (Sec. 3.4). A network trained to skip (stochastic depth) could learn to use this (Test B).
+3. **Depth replacement.** In the linear-multistep reading of ResNets, a two-step update can reach a given accuracy with
+   fewer steps than a one-step update. This is the stated motivation of LM-ResNet [7], which claims more than 50 % depth
+   compression (Test C).
+
+**Contributions of this report.** (i) For each route, a derivation of the conditions under which history should reduce
+computation (Sec. 3). (ii) A pre-registered pilot protocol (`compute_v1/PROTOCOL.md`) with matched-compute controls and prior
+baselines. (iii) Pilot results on CIFAR-100 with three seeds for B and C, and all 30 checkpoints for A
+[[RESULT: filled after the pilot]]. (iv) A decision on which route, if any, deserves the full five-seed, two-dataset scale-up.
+
+We state the prior expectation from our own data: trained 1×1 replacements with memory were never better than without
+(CIFAR-100, 50 % replaced: −1.0 to −1.8 pp), and memory costs about 1.7–1.9× latency at batch 1 at equal MACs, because its
+element-wise operations are not fused. A compute benefit therefore has to be large to survive.
+
+---
+
+## 2. Related work
+
+**Residual networks as iterative refinement and as ensembles.** Greff et al. [8] read a stage of residual blocks as unrolled
+iterative estimation of one representation. Jastrzębski et al. [9] show that later blocks mostly make small refinements:
+$\|F_l(x_l)\|/\|x_l\|$ falls with depth. Veit et al. [3] delete single blocks of a trained ResNet-110 with little loss and read the
+network as an ensemble of $2^N$ paths of mostly short length. Together these are the basis of Test A: if blocks refine, a
+small recent change predicts a small next update. Cohen et al. [10] warn that the weights of trained ResNets often do *not*
+vary smoothly with depth. That breaks the step from "the trajectory changes slowly" to "the next block does little", which
+our gate needs (Sec. 3.3).
+
+**Adaptive computation in CNNs.** ACT [11] and SACT [12] learn a halting score per position. SkipNet [4] learns per-block
+skip gates with a hybrid of supervised and reinforcement learning. BlockDrop [5] uses a policy network that picks blocks for
+the whole forward pass. ConvNet-AIG [6] places a small gate (pooled input → MLP → two logits) before each block, trains it
+with Gumbel-softmax and a target-rate loss, and is the learned baseline in Test B. Early-exit networks (BranchyNet [13],
+MSDNet [14]) reduce depth per image at the classifier rather than per block. All of these gates *learn* their decision. Test A
+asks whether a *training-free* statistic of the depth history can make a useful decision.
+
+**Training-free layer skipping.** In large language models, layers whose output is close to their input (high cosine
+similarity) can be removed with little loss (ShortGPT [15]), and similarity has been used for dynamic, per-input layer skipping
+in self-speculative decoding (e.g. CLaSp [16]). We use the static version as the `simrank` baseline. The lesion ranking of
+Veit et al. [3] (skip the blocks whose single removal hurts least) is the `lesionrank` baseline. We did not find a
+training-free, *history-based* per-image skip gate for CNNs (search of Dec 17; Sec. 6 lists what is still to check).
+
+**Stochastic depth and structured dropout.** Stochastic depth [17] drops whole residual branches per sample during training
+with a survival probability that falls linearly with depth. It trains a network that tolerates missing blocks at test time.
+LayerDrop [18] does the same for Transformers and uses it to prune layers at inference without fine-tuning. We use stochastic
+depth to remove the train–test mismatch of Test A, and ask whether memory makes a dropped block cheaper to lose.
+
+**Cross-depth history in residual networks.** LM-ResNet [7] uses
+$u_{n+1}=(1-k_n)u_n+k_nu_{n-1}+f(u_n)$, one learned scalar $k_n$ per block. With $\eta=1$ our block *is* this update with
+$k_n\equiv\beta$, and LM-ResNet's learned $k_n$ also go to about $-1$ in late layers, as our CIFAR-100 coefficients do. Its
+CIFAR gains (0.3–0.7 pp at 20–56 layers) come from single runs against post-activation baselines copied from He et al.,
+while the pre-activation change alone is worth about 0.24 pp. Momentum ResNets [19] keep a velocity
+$v_{n+1}=\gamma v_n+(1-\gamma)f(x_n)$. They are designed for invertibility (activation memory), and with 10 seeds they show no
+accuracy gain over ResNet (CIFAR-100: 76.39 ± 0.18 vs 76.86 ± 0.25). Layer-aggregation modules (RLA, MRLA, DLA, DIANet, DSNet)
+and recent Transformer cross-depth mixers (DenseFormer, Hyper-Connections, DCA, MUDDFormer) do report gains, but with richer
+mixers: per-channel or input-dependent weights, or a widened residual stream. Their own ablations show that the scalar,
+single-stream version, which is our design, gives no gain (DSNet's unweighted dense sum; Hyper-Connections with $n=1$;
+MRLA with $\lambda_o$ fixed). The full review is in `reports/Depth memory literature review.md`. None of these works uses
+history to *reduce* computation. Momentum ResNets save activation memory, not FLOPs.
+
+**Reliance is not benefit.** ROAR [1], "Rethinking the value of network pruning" [2] and Fixup [20] all show that a trained
+model's dependence on a component says nothing about whether a model trained without it is worse. This is why every test
+below compares against a *retrained* or *matched-compute* control, never only against the lesioned original.
+
+---
+
+## 3. Methods: theory
+
+Notation. Stage $s$ has blocks $l=l_s,\dots,l_s+n-1$; the first block of a stage (the *entry*) changes resolution or width,
+uses the standard projected shortcut, and is never memory-equipped or skipped. All other blocks are *eligible*. ResNet-32
+has $n=5$ blocks per stage, 15 blocks, 12 eligible; ResNet-20 has $n=3$, 9 blocks, 6 eligible. Width 16/32/64.
+$F_l(x)=\mathrm{BN}(\mathrm{conv}(\mathrm{ReLU}(\mathrm{BN}(\mathrm{conv}(x)))))$ is the residual branch, $\|\cdot\|$ the
+per-image Euclidean norm over all channels and positions, $\Delta_l=x_l-x_{l-1}$.
+
+### 3.1 The depth-memory block
+
+Each eligible block writes its input into a memory and reads a mixture of the current input and the *previous* memory
+(the corrected "previous" read of phase 4):
+
+$$
+M_l=(1-\eta_l)\,M_{l-1}+\eta_l\,x_l,\qquad
+S_l=(1-\beta_l)\,x_l+\beta_l\,M_{l-1},\qquad
+x_{l+1}=\mathrm{ReLU}\big(F_l(x_l)+S_l\big). \tag{1}
+$$
+
+$M$ is reset at each stage entry to the projected entry input $P(x_{l_s})$. Learned version: $\eta_l=\sigma(a_l)$,
+$\beta_l=\tanh(b_l)$, one scalar each per block, initialised at $\eta=0.5$, $\beta=0.1$. Fixed version: $\eta=\beta=0.5$.
+
+**Unrolled form.** Solving the write recursion inside one stage gives an EMA over all earlier inputs of the stage,
+
+$$
+M_{l-1}=(1-\eta)^{\,l-l_s}\,P(x_{l_s})+\sum_{j=l_s+1}^{l-1}\eta(1-\eta)^{\,l-1-j}\,x_j \tag{2}
+$$
+
+(written for constant $\eta$). The weights sum to one, so $M$ is a convex combination of the stage's history. The read is
+
+$$
+S_l=x_l+\beta_l\,\big(M_{l-1}-x_l\big). \tag{3}
+$$
+
+The shortcut is the identity plus $\beta$ times the *innovation* $M_{l-1}-x_l$ (minus sign included). For $\beta>0$ it pulls
+$x_l$ toward its history (a low-pass filter along depth). For $\beta<0$ it pushes away from the history and amplifies the newest
+change (a high-pass filter along depth). With $z$ the depth-shift operator, the EMA has transfer function
+$H(z)=\eta/(1-(1-\eta)z^{-1})$, and the read is $1+\beta z^{-1}(H(z)-z)$. At $\beta=-1$ the gain at the highest depth frequency
+($z=-1$) exceeds one. This is the "amplifying" shortcut the CIFAR-100 stage-3 blocks learn ($\beta\to-1$, $S\approx 2x-M$).
+
+**Special cases.** $\beta=0$ gives ResNet. $\eta=1$ gives $M_{l-1}=x_{l-1}$, and (1) becomes
+
+$$
+x_{l+1}=\mathrm{ReLU}\big(F_l(x_l)+(1-\beta_l)x_l+\beta_lx_{l-1}\big), \tag{4}
+$$
+
+the LM-ResNet block [7] with $k_l\equiv\beta_l$, apart from the post-activation ReLU. Our `two_skip` arm is $k=0.5$.
+
+**Cost.** Per eligible block the memory adds two scalar parameters and about 3 multiply-adds per activation element:
+$3CHW$ against $2\cdot 9C^2HW$ for the two 3×3 convolutions, a fraction $1/(6C)$, i.e. 1.0 % at $C=16$ and 0.26 % at $C=64$.
+In MACs the memory is free. In *latency* it is not: at batch 1 the GPU is launch-bound, and the 3–4 extra unfused element-wise
+kernels per block are what we measured as a 1.7–1.9× slowdown. Any compute claim must therefore be checked in both MACs and
+wall-clock time.
+
+### 3.2 Linear-multistep view and stability
+
+Ignore the ReLU and read (4) as a discretisation of $\dot u=f(u)$ with step $h$. The general two-step scheme is
+$u_{n+1}=(1-k)u_n+ku_{n-1}+h\,c\,f(u_n)$. Taylor-expanding $u_{n\pm1}$ around $t_n$:
+
+$$
+\begin{aligned}
+u_{n+1}-\big[(1-k)u_n+ku_{n-1}+hc\,\dot u_n\big]
+&=h(1+k-c)\,\dot u_n+\tfrac{h^2}{2}(1-k)\,\ddot u_n\\
+&\quad+\tfrac{h^3}{6}(1+k)\,\dddot u_n+O(h^4).
+\end{aligned} \tag{5}
+$$
+
+Consistency (order 1) requires $c=1+k$. The learned branch $F$ can absorb that constant, so every $k$ is consistent.
+Order 2 additionally requires $k=1$, i.e. $u_{n+1}=u_{n-1}+2hf(u_n)$ (leapfrog). **Zero-stability** is set by the
+characteristic polynomial
+
+$$
+\rho(z)=z^2-(1-k)z-k=(z-1)(z+k). \tag{6}
+$$
+
+The roots are $1$ and $-k$. The scheme is zero-stable iff $|k|\le1$, with a simple root on the unit circle. Hence:
+
+* $-1<k<1$: stable, first order. The parasitic mode $(-k)^n$ decays, so history only damps or speeds up the transient.
+* $k=-1$: $\rho(z)=(z-1)^2$, a **double root at 1**. The scheme is *not* zero-stable, and a perturbation grows *linearly*
+  in the number of consecutive such blocks. This is the extrapolating shortcut $u_{n+1}=2u_n-u_{n-1}+\dots$ that our CIFAR-100
+  blocks approach. It predicts, and agrees with, our phase-3 observation that fixing $\beta=-1$ in several consecutive
+  blocks without a ramp makes activations grow and training fail.
+* $k=1$: stable and second order, but only weakly (the root $-1$ never decays).
+
+For $\eta<1$ the read uses the whole EMA (2). The scheme becomes a fractional, long-memory update. Its characteristic
+function has the extra root $1-\eta$, which lies inside the unit circle for $0<\eta<1$, so the stability limits on $\beta$ stay the
+same. In short: **history can change the order and the transient of the depth update, and the stability bound limits how far.**
+Sec. 3.5 uses this.
+
+### 3.3 Test A — depth history as a training-free skip signal
+
+**Gate.** At an eligible block, *before* $F_l$ runs, compute one of two scores per image:
+
+$$
+g^{\text{prev}}_l=\frac{\|x_l-x_{l-1}\|}{\|x_l\|},\qquad
+g^{\text{ema}}_l=\frac{\|x_l-E_{l-1}\|}{\|x_l\|},\quad
+E_l=\tfrac12E_{l-1}+\tfrac12x_l, \tag{7}
+$$
+
+with $E$ a *shadow* EMA (η = 0.5), reset like $M$ at stage entry. The shadow EMA can be computed in any network, so ResNet
+checkpoints get the same gate. Skip block $l$ for this image if $g_l<\tau_l(p)$. A skipped block outputs
+$\mathrm{ReLU}(S_l)$ ($=\mathrm{ReLU}(x_l)=x_l$ for ResNet), and the memory is still written.
+
+**Why it should work (iterative refinement).** Skipping block $l$ injects the error $e_l=F_l(x_l)$ into the stream (exactly
+$x_{l+1}-\mathrm{ReLU}(S_l)$, bounded by $\|F_l(x_l)\|$ because ReLU is 1-Lipschitz). The *oracle* score
+$o_l=\|F_l(x_l)\|/\|x_l\|$ measures that error but needs the branch, so it saves nothing. The gate is useful if $g_l$ predicts
+$o_l$. Write the step as the composition of two estimates:
+
+$$
+\begin{aligned}
+\|F_l(x_l)\|&\le\|F_{l-1}(x_{l-1})\|+\underbrace{\|F_l(x_l)-F_{l-1}(x_l)\|}_{\delta_l\ \text{(weight drift)}}\\
+&\quad+L_{l-1}\,\|x_l-x_{l-1}\|,
+\end{aligned} \tag{8}
+$$
+
+with $L_{l-1}$ the Lipschitz constant of $F_{l-1}$. Before the ReLU, $\|F_{l-1}(x_{l-1})\|$ equals $\|\Delta_l\|$. Under two
+assumptions, **(R1) smooth weights across depth** ($\delta_l$ small, i.e. $F_l\approx F_{l-1}$) and **(R2) contraction in late
+blocks** (the refinement converges, so $\|\Delta_l\|$ decreases), (8) gives $o_l\lesssim(1+L)\,g^{\text{prev}}_l+\delta_l/\|x_l\|$.
+A small history change then bounds the error of skipping. The EMA score replaces $\Delta_l$ by
+$x_l-E_{l-1}=\sum_{j\ge0}2^{-(j+1)}\big(x_l-x_{l-1-j}\big)=\sum_{i\ge0}2^{-i}\,\Delta_{l-i}$ (the reset term closes the
+sum at the stage entry): a geometrically weighted sum of recent increments.
+This is more robust when the trajectory oscillates between blocks, as the alternating-sign coefficients of the learned memory
+suggest it does.
+
+**From stream error to the label.** Let $\Phi_{l+1\to L}$ be the rest of the network, Lipschitz with constant
+$\Lambda_l\le\prod_{j>l}(1+L_j)$. Global pooling and the linear head $W$ change the logits by at most
+$\|W\|\,\Lambda_l\,\|e_l\|$. The prediction cannot flip while
+
+$$
+\|F_l(x_l)\|<\frac{m(x)}{\sqrt2\,\|W\|\,\Lambda_l}, \tag{9}
+$$
+
+where $m(x)$ is the logit margin. Two consequences for the design. (a) A single global threshold is wrong, because $\Lambda_l$
+shrinks toward the output. Hence the *per-block* quantile threshold $\tau_l(p)$. (b) Images with a large margin tolerate more
+skipping, so an image-adaptive gate can beat a fixed pattern *at equal average compute* only if $g_l$ correlates with
+$\|F_l\|/m(x)$ across images, not only across blocks.
+
+**Where it should fail.** (R1) is exactly what Cohen et al. [10] find often false for trained ResNets. (R2) fails in early
+blocks, where features are still being built. The ReLU makes $\|\Delta_l\|\le\|F_{l-1}(x_{l-1})\|$ (for $x_{l-1}\ge0$, clipping
+can only shrink the change), so a small $\Delta$ can hide a large but clipped update. Finally, the checkpoints were trained with
+all blocks on. Skipping is a train–test mismatch, so large absolute drops are expected (→ Test B).
+
+**Calibration.** $\tau_l(p)$ is the $p$-quantile of $g_l$ on a calibration half of validation (2,500 images), computed
+*sequentially*: block $l$'s threshold is set given that blocks $<l$ are already gated. Without this, calibrating on the full
+forward cascades. Once early blocks are skipped, later scores shrink, and a nominal 25 % gate removed about 46 % of branch MACs.
+With sequential calibration the realised rate at each block equals $p$ on the calibration set, so the expected branch MACs
+saved are $p\cdot\sum_lc_l/\sum_lc_l$, with $c_l$ the branch MACs of block $l$.
+
+**Why the matched random control.** Accuracy under skipping depends mostly on *how much* is skipped and *where*. For each
+checkpoint and condition, the `random` control skips block $l$ per image with probability equal to the gate's realised rate
+$\hat p_l$ on the evaluation images (3 realisations). Expected MACs are then equal per block, so
+
+$$
+\mathrm{Acc}(\text{gate})-\mathrm{Acc}(\text{random}\mid\hat p) \tag{10}
+$$
+
+isolates *which images* the gate picks. That is the information the history carries. This is the primary contrast.
+`late` and `distributed` (static 25/50 %) and the prior ranked baselines `simrank` (skip blocks with the highest mean cosine
+$\cos(x_l,x_{l+1})$ first, as in ShortGPT) and `lesionrank` (smallest single-block calibration drop first, as in Veit et al.)
+place the skipped *blocks* well but use the same blocks for every image.
+
+**Secondary: is history a better signal in memory networks?** In a memory network, $S_l$ already contains the history, so
+skipping leaves $\mathrm{ReLU}(S_l)$ rather than $x_l$. If the network has learned to put part of the update into $S$, the error
+(8) is smaller. The contrast is $\mathrm{drop}(\text{memory})-\mathrm{drop}(\text{ResNet})$ at matched condition.
+
+### 3.4 Test B — memory as a substitute for a dropped block
+
+**Stochastic depth.** During training, eligible block $k$ of $N$ keeps its branch for each sample with probability
+$s_k=1-\tfrac kN(1-p_L)$, $p_L=0.5$, and scales a kept branch by $1/s_k$:
+
+$$
+x_{l+1}=\mathrm{ReLU}\Big(\frac{b_l}{s_l}F_l(x_l)+S_l\Big),\qquad b_l\sim\mathrm{Bernoulli}(s_l). \tag{11}
+$$
+
+Because $\mathbb E[b_l/s_l]=1$, the expected pre-activation equals the deterministic network's, so evaluation runs unscaled.
+For ResNet-32 the expected number of active eligible blocks is
+
+$$
+\sum_{k=1}^{N}s_k=N-(1-p_L)\frac{N+1}{2}=12-0.5\cdot6.5=8.75, \tag{12}
+$$
+
+a mean survival of 0.73. Training thus covers sub-networks with about 27 % of eligible branches removed, and skipping at test
+time stays in distribution. ConvNet-AIG is trained with target rate 0.7 so that its compute is comparable.
+
+**Why memory could make a skip cheaper (extrapolation argument).** Suppose block $l$ is dropped. ResNet passes $x_l$ and loses
+$F_l(x_l)$ entirely. A memory block with $\eta=1$ passes $S_l=(1-\beta)x_l+\beta x_{l-1}=x_l-\beta\Delta_l$. Under (R1–R2),
+$F_l(x_l)\approx F_{l-1}(x_{l-1})\approx\Delta_l$ (pre-activation). The error left by the skip is then
+
+$$
+\big\|F_l(x_l)-(-\beta\Delta_l)\big\|\approx|1+\beta|\,\|\Delta_l\|+O(\delta_l+L\|\Delta_l\|^2), \tag{13}
+$$
+
+which is minimised at $\beta=-1$. **A shortcut with $\beta=-1$ is a first-order extrapolation of the missing update.** For
+$\eta<1$ the extrapolation uses the smoothed slope $x_l-M_{l-1}$ (Sec. 3.3) instead of $\Delta_l$. Stochastic depth gives the
+optimiser a direct incentive to move $\beta$ toward this value in blocks that are often dropped. So the theory makes a testable
+prediction beyond accuracy: **under stochastic depth, late blocks (lowest $s_k$) should learn more negative $\beta$ than in core
+training**, and memory+SD should lose less than ResNet+SD when blocks are skipped.
+
+**Where it should fail.** (i) The same (R1) caveat: if adjacent blocks compute unrelated updates, $\Delta_l$ does not predict
+$F_l(x_l)$. (ii) Stability, from (6): $\beta=-1$ is the double-root case. When $m$ *consecutive* blocks are dropped, each
+extrapolates the previous extrapolation, and the error grows like $m\,\|\Delta\|$ instead of staying bounded. Late blocks, where
+SD drops most, are exactly where consecutive drops are likely. (iii) The ReLU clips negative extrapolations. (iv) Memory does
+not change MACs, but it costs latency (Sec. 3.1), so a smaller accuracy drop must be weighed against wall-clock time.
+
+**Learned gate baseline (ConvNet-AIG).** Gate $g_l=\arg\max\,\mathrm{MLP}(\mathrm{avgpool}(x_l))\in\{0,1\}$. In training the
+gate uses a hard Gumbel-softmax sample with a straight-through gradient,
+$\hat g=\mathrm{onehot}(\arg\max(\ell+G))$ in the forward pass and $\nabla\,\mathrm{softmax}((\ell+G)/\tau)$ in the backward pass,
+with $G$ i.i.d. Gumbel and $\tau=1$. The loss is
+$\mathcal L=\mathrm{CE}+\lambda\,\frac1N\sum_l(\bar g_l-t)^2$ with $\bar g_l$ the batch mean of $g_l$, $t=0.7$, $\lambda=2$.
+AIG is the learned, image-adaptive upper reference for "skip per image". If the history gate of Test A on SD checkpoints comes
+close to AIG at equal realised rate *without training a gate*, that is the result worth having.
+
+### 3.5 Test C — memory as a substitute for depth
+
+**Argument from the order of the scheme.** If a stage integrates $\dot u=f(u)$ over a fixed "time" $T$ with $N$ blocks
+($h=T/N$), a scheme of order $q$ has global error $\varepsilon\approx C\,T\,h^{q}$. To reach error $\varepsilon$ it needs
+
+$$
+N_q\approx T\Big(\frac{CT}{\varepsilon}\Big)^{1/q}\quad\Rightarrow\quad
+\frac{N_2}{N_1}\approx\Big(\frac{\varepsilon}{CT}\Big)^{1/2}\ll1 . \tag{14}
+$$
+
+A second-order history block could thus replace several first-order blocks. This is the logic behind LM-ResNet's
+compression claim [7]. By (5)–(6) the gain requires $k\to1$ (leapfrog, weakly stable). In practice learned $k$ settles in
+$(-1,0)$, where the scheme is only first order with a different error constant, $\tfrac12(1-k)$ in (5). The *best* the theory then
+promises is a constant-factor gain: $(1-k)/2$ ranges over $(0,1)$, which at fixed order is equivalent to at most a $1/(1-k)$-fold
+larger step.
+
+**Momentum ResNet.** $v_l=\gamma v_{l-1}+(1-\gamma)F_l(x_l)$, $x_{l+1}=x_l+v_l$ is a discretisation of the heavy-ball ODE
+$\epsilon\ddot x+\dot x=f(x)$, $\epsilon=\gamma/(1-\gamma)$. Without the ReLU the update is exactly invertible:
+$x_l=x_{l+1}-v_l$, $v_{l-1}=(v_l-(1-\gamma)F_l(x_l))/\gamma$. That is the activation-memory saving Sander et al. report. (Our
+post-activation version, $x_{l+1}=\mathrm{ReLU}(x_l+v_l)$, keeps the recursion but not exact invertibility.) Momentum adds
+inertia, not order: it is a first-order scheme for the first-order ODE. Theory gives no reason to expect fewer blocks for equal
+accuracy, which agrees with their 10-seed null result.
+
+**Where the depth argument fails.** (i) Trained ResNets are not discretisations of one smooth vector field (Cohen et al. [10]),
+so $T$, $h$ and $C$ in (14) are not fixed quantities. (ii) Accuracy depends on the separability of the final features, not on
+trajectory error. (iii) BN and post-activation ReLU break the linear analysis. (iv) Removing blocks also removes *parameters*
+(ResNet-20 has about 0.27 M against 0.46 M for ResNet-32). History adds two scalars per block and cannot replace capacity.
+
+**Contrasts.** Primary: ResNet-20+memory − ResNet-20 (does history help at low depth, where (14) predicts the largest effect?)
+and ResNet-20+memory − ResNet-32, judged by TOST with margin ±0.5 pp (does history replace 12 blocks?). LM-ResNet ($k$ free,
+init $U[-0.1,0]$, no weight decay) and Momentum ResNet ($\gamma=0.9$) are the prior-work arms at the same depth.
+
+### 3.6 Statistics and what three seeds can resolve
+
+All contrasts are paired by seed (same split, same backbone initialisation). For paired differences $d_1..d_n$:
+$\bar d$, $s_d$, $\mathrm{se}=s_d/\sqrt n$, a two-sided $t$ interval, and for equivalence the TOST $p$-value
+
+$$
+p_{\text{TOST}}=\max\Big(F_{t,n-1}\big(\tfrac{\bar d-\delta}{\mathrm{se}}\big),\;1-F_{t,n-1}\big(\tfrac{\bar d+\delta}{\mathrm{se}}\big)\Big),\quad\delta=0.5\text{ pp}. \tag{15}
+$$
+
+Holm's step-down procedure controls the family-wise error over the 36 primary contrasts of Test A. **Resolution at
+$n=3$:** in phases 1–4 the SD of paired accuracy differences was about 0.3–0.5 pp, so $\mathrm{se}\approx0.17$–$0.29$ pp. With
+$t_{0.975,2}=4.30$ the smallest effect detectable at $\alpha=0.05$ is about $4.3\,\mathrm{se}\approx0.75$–$1.25$ pp. The 90 % TOST
+interval has half-width $t_{0.95,2}\,\mathrm{se}=2.92\,\mathrm{se}\approx0.5$–$0.85$ pp, so **equivalence at ±0.5 pp is out of
+reach at $n=3$**. Pilot differences below about 1 pp are reported as *unresolved*, never as "equivalent". Test A uses all
+five seeds and is less affected. Its gate-minus-random differences are expected to be several pp.
+
+---
+
+## 4. Experimental protocol
+
+**Common recipe** (unchanged from phases 1–4; `depth_memory_experiment.py` imported unchanged). CIFAR-10/100, stratified
+45k/5k train/validation split, pad-4 random crop and horizontal flip, SGD (momentum 0.9) with learning rate 0.1 and a cosine
+schedule over 100 epochs, weight decay 5e-4 (none on the memory scalars), batch 128, fp32. The checkpoint with the best
+validation accuracy is selected and tested at that epoch. All memory runs use the corrected *previous* read.
+
+| Test | Models | Data / seeds (pilot) | Runs | Primary contrast |
+|---|---|---|---|---|
+| A gate | ResNet-32: resnet, mem-fixed, mem-learned (`results_prev`, b128) | C-10/100 × 5 seeds | 30 ckpts, no training | gate − matched random; 2 gates × 3 $p$ × 2 data × 3 methods = 36, Holm |
+| B train-to-skip | SD × {resnet, mem-fixed, mem-learned}; ConvNet-AIG | C-100 × {0,4,42} | 9 + 3 | drop(mem+SD) − drop(ResNet+SD) at 25/50 % skip |
+| C depth | ResNet-20 × {resnet, mem-fixed, mem-learned}; LM-ResNet; Momentum | C-100 × {0,4,42} | 9 + 6 | R20+mem − R20; R20+mem − R32 (TOST) |
+
+**Test A details.** Calibration on validation images 0–2,499, evaluation on 2,500–4,999. $p\in\{0.10,0.25,0.50\}$. A
+masked forward that zeroes the branch per image is used for accuracy. It is exact, because eval-mode BN acts per sample.
+Reproduction check: full-network accuracy equals the stored validation accuracy (error 0 on all checkpoints so far).
+Batch-1 latency with real skipping is secondary, because the GPU is shared and a deployed gate needs one host synchronisation
+per block.
+
+**Checks before launch** (`compute_v1/test_setup.py`, `test_baselines.py`, CPU, synthetic): masked forward = model forward;
+skip = phase-2 skip; MAC counts = phase-2 hooks; sequential calibration gives rate $p$ at every block; SD model in eval mode
+= original, and in training with survival 1 = original; LM-ResNet with $k=0$, Momentum with $\gamma=0$ and AIG with all gates
+open each reduce exactly to ResNet. All passed. GPU one-epoch smoke runs of all trainers passed.
+
+**Disclosures.** A pre-launch pipeline check saw Test-A outcomes for 3 of 30 checkpoints (gate above random by +3 to +12 pp).
+That check also found the calibration cascade, which was fixed because realised rates were wrong, not because of outcomes.
+The GPU smoke check saw one more checkpoint. No protocol choice was tuned on these outcomes. The test split is untouched.
+
+---
+
+## 5. Results
+
+*Pilot status at writing (17 Dec, 16:30): A 8/30 checkpoints, B and C in epoch ~10 of the first run.*
+[[RESULT: replace with final status and dates]]
+
+### 5.1 Test A — history-gated skipping on trained checkpoints
+
+[[RESULT: Table A1 — per dataset × method: full accuracy; ema/prev gate at p = .10/.25/.50 with realised MAC fraction;
+matched random; oracle; late/distributed; simrank/lesionrank at 25/50 %. Mean ± SD over 5 seeds.]]
+
+[[RESULT: Table A2 — primary contrasts gate − random (36), mean [95 % CI], Holm-adjusted p; count positive / Holm-significant.]]
+
+[[RESULT: secondary — drop(memory) − drop(ResNet); gate vs oracle gap; gate vs simrank/lesionrank at equal MACs; batch-1 latency.]]
+
+### 5.2 Test B — stochastic depth ± memory, ConvNet-AIG
+
+[[RESULT: full accuracy SD vs core per method (cost of SD); drop under distributed 25/50 % and ema gate .25/.50 on SD checkpoints;
+drop(mem+SD) − drop(ResNet+SD) paired; AIG accuracy at realised gate rate and MACs; learned β per block under SD vs core
+(prediction of Sec. 3.4: more negative β in late blocks).]]
+
+### 5.3 Test C — ResNet-20 ± memory, LM-ResNet, Momentum ResNet
+
+[[RESULT: test accuracy (best-val epoch) per method, paired differences to ResNet-20 and to ResNet-32 (TOST ±0.5 pp);
+depth curve 20/32/62; learned k (LM) and η/β (memory) per block; params/MACs.]]
+
+---
+
+## 6. Discussion
+
+[[RESULT: written after the numbers. Planned structure: (1) does the evidence match the assumptions R1/R2 of Sec. 3.3 — gate vs
+oracle correlation per block; (2) does SD move β toward −1 as (13) predicts; (3) is any C difference above the ~1 pp n=3
+resolution; (4) compute vs latency; (5) which route, if any, to scale up (CIFAR-10, seeds 56/104).]]
+
+**Open checks on prior work before writing up.** (i) A literature search specifically for training-free, history- or
+similarity-based per-image block skipping in CNNs (the novelty claim of Test A rests on not finding one). (ii) Recent work on
+stochastic depth for adaptive inference. (iii) Any independent multi-seed replication of LM-ResNet's depth-compression claim.
+
+---
+
+## 7. Conclusion
+
+[[RESULT]]
+
+---
+
+## References
+
+[1] S. Hooker, D. Erhan, P.-J. Kindermans, B. Kim, "A benchmark for interpretability methods in deep neural networks (ROAR)," NeurIPS 2019, arXiv:1806.10758.
+[2] Z. Liu, M. Sun, T. Zhou, G. Huang, T. Darrell, "Rethinking the value of network pruning," ICLR 2019, arXiv:1810.05270.
+[3] A. Veit, M. Wilber, S. Belongie, "Residual networks behave like ensembles of relatively shallow networks," NeurIPS 2016, arXiv:1605.06431.
+[4] X. Wang, F. Yu, Z.-Y. Dou, T. Darrell, J. E. Gonzalez, "SkipNet: Learning dynamic routing in convolutional networks," ECCV 2018.
+[5] Z. Wu et al., "BlockDrop: Dynamic inference paths in residual networks," CVPR 2018.
+[6] A. Veit, S. Belongie, "Convolutional networks with adaptive inference graphs (ConvNet-AIG)," ECCV 2018.
+[7] Y. Lu, A. Zhong, Q. Li, B. Dong, "Beyond finite layer neural networks: Bridging deep architectures and numerical differential equations (LM-ResNet)," ICML 2018, arXiv:1710.10121.
+[8] K. Greff, R. K. Srivastava, J. Schmidhuber, "Highway and residual networks learn unrolled iterative estimation," ICLR 2017, arXiv:1612.07771.
+[9] S. Jastrzębski et al., "Residual connections encourage iterative inference," ICLR 2018.
+[10] A.-S. Cohen et al., "Scaling properties of deep residual networks," ICML 2021, arXiv:2105.12245.
+[11] A. Graves, "Adaptive computation time for recurrent neural networks," arXiv:1603.08983, 2016.
+[12] M. Figurnov et al., "Spatially adaptive computation time for residual networks," CVPR 2017.
+[13] S. Teerapittayanon, B. McDanel, H. T. Kung, "BranchyNet: Fast inference via early exiting from deep neural networks," ICPR 2016.
+[14] G. Huang et al., "Multi-scale dense networks for resource efficient image classification (MSDNet)," ICLR 2018.
+[15] X. Men et al., "ShortGPT: Layers in large language models are more redundant than you expect," arXiv:2403.03853, 2024.
+[16] L. Chen et al., "CLaSp: In-context layer skip for self-speculative decoding," 2025. *(check authors/venue before citing)*
+[17] G. Huang, Y. Sun, Z. Liu, D. Sedra, K. Q. Weinberger, "Deep networks with stochastic depth," ECCV 2016, arXiv:1603.09382.
+[18] A. Fan, E. Grave, A. Joulin, "Reducing Transformer depth on demand with structured dropout (LayerDrop)," ICLR 2020, arXiv:1909.11556.
+[19] M. E. Sander, P. Ablin, M. Blondel, G. Peyré, "Momentum residual neural networks," ICML 2021, arXiv:2102.07870.
+[20] H. Zhang, Y. N. Dauphin, T. Ma, "Fixup initialization: Residual learning without normalization," ICLR 2019, arXiv:1901.09321.

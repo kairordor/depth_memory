@@ -1,0 +1,26 @@
+{
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "torch": "2.5.1+cu121",
+  "torchvision": "0.20.1+cu121",
+  "numpy": "2.5.0",
+  "device": "cuda",
+  "cuda": "12.1",
+  "cudnn": 90100,
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "source_sha256": "a964c8164e2a2652cfd49afd08ab9b19a04471f6f105cebce925d074dd05f697",
+  "argv": [
+    "train_replacements.py",
+    "--run",
+    "--study",
+    "results",
+    "--output",
+    "replacement_results",
+    "--retry-failed"
+  ],
+  "runtime_overrides": {
+    "data_workers": 0,
+    "torch_cpu_threads": 1,
+    "reason": "avoid multiprocessing/thread interaction; root cause of previous stall unconfirmed"
+  }
+}

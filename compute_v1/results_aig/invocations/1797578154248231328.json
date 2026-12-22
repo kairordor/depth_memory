@@ -1,0 +1,31 @@
+{
+  "time": "2026-12-18T16:15:54+0900",
+  "argv": [
+    "compute_v1/aig_train.py",
+    "--suite",
+    "core",
+    "--output",
+    "compute_v1/results_aig",
+    "--data",
+    "/home/jem/jem/data",
+    "--datasets",
+    "cifar100",
+    "--seeds",
+    "0",
+    "4",
+    "42",
+    "--run",
+    "--batches",
+    "128",
+    "--resume",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "4aa6d201af3825176c070fc9738b39b8373d2e58ecc09dd3fce348b62be60a77",
+  "run_count": 3,
+  "run_ids": [
+    "cifar100_resnet_b128_s0_f1c09ed002d4",
+    "cifar100_resnet_b128_s4_73456128a387",
+    "cifar100_resnet_b128_s42_5fbc02825126"
+  ]
+}

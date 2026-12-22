@@ -1,0 +1,25 @@
+RESUME cifar100_memory_learned_b128_s42_c8c007e98e63 epoch 101 batch 0
+EVALUATE start
+EVALUATE done 7.32 seconds
+EVALUATE start
+EVALUATE done 0.43 seconds
+EVALUATE start
+Traceback (most recent call last):
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py", line 527, in main
+    training_run(c,a,data_cache[c['dataset']],device)
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py", line 405, in training_run
+    effects=interventions(model,probe,a,c,device,selected/'interventions')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py", line 325, in interventions
+    score,pp=evaluate(model,dl,device,True,dict(block=block,kind=kind));changed=sum(p['prediction']!=q['prediction'] for p,q in zip(pp,bp))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/runtime_support.py", line 29, in evaluate
+    result=original_evaluate(*args,**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py", line 276, in evaluate
+    return dict(loss=loss/n,accuracy=100*correct/n,n=n),preds
+                     ~~~~^~
+ZeroDivisionError: division by zero
+Summary: 139 completed runs; results/summary
+Summary: 139 completed runs; results/summary
+1 runs failed; inspect status.json and use --retry-failed --resume after resolving the cause.

@@ -1,0 +1,86 @@
+# Depth-wise memory study — project context
+
+Edit this file freely. Claude Code reads it automatically at the start of every session
+run from this folder, so whatever is written here is what Claude knows about the project.
+
+## Where things are
+
+- Server: `jem@133.78.184.119` (Envy-750, RTX 2060 12 GB, GPU and `/mnt/hdd0` disk shared with other users)
+- Study folder: `/home/jem/experiments/depth_memory_study`
+- Training Python: `/home/jem/venvs/ml/bin/python` (torch 2.5.1). Report/plots Python: `~/venvs/report/bin/python`
+- Data: `/home/jem/jem/data`
+- Docs in the study folder: `README.md`, `PHASE3.md`, `PHASE4.md`. Script backups: `backup_20261030/`, `backup_20261125/`
+
+## Rules for working on this project
+
+- Claude may launch training only when I (jem) explicitly ask for it in that session; otherwise it gives me the command.
+  Launch inside the `screen` session (e.g. `screen -S <pid>.depth-memory -X stuff $'...\n'`), never as a bare background job.
+- Always run experiments inside `screen`, so training keeps running on the server if the SSH connection drops.
+  When giving me a command, give it wrapped for screen (see Commands).
+- Never write into finished results folders. New experiments go into new folders.
+- Code style: dense single-line Python, 1-space indent. Match it.
+- Stop a run with Ctrl+C once (it saves at a safe point). Never `kill -9`.
+- Check `nvidia-smi` and `df -h /mnt/hdd0` before long runs.
+
+## The model
+
+Per eligible block l, input x, residual F, memory reset at each stage to the stage-entry projected input:
+
+```
+M_l = (1-eta) M_{l-1} + eta x          # write
+S_l = (1-beta) x + beta M_{l-1}        # read (intended, --memory-read previous)
+out = ReLU(F(x) + S_l)
+```
+
+Learned: eta = sigmoid, beta = tanh, one scalar each per block. Fixed: eta = beta = 0.5.
+
+**Bug found Nov 25:** every run before then read the updated memory M_l, i.e.
+S = x + beta(1-eta)(M_{l-1} - x). That is the intended model with read strength beta(1-eta);
+memory_fixed actually read at 0.25. Fixed by `--memory-read previous` (default stays `updated`
+so old run IDs are unchanged). Non-memory runs are reused via `reuse_runs.py` symlinks.
+
+## Phases and results
+
+| Phase | Folder(s) | State |
+|---|---|---|
+| 1 Core: plain/resnet/two_skip/memory_fixed/memory_learned, CIFAR-10/100, batch 16/32/128, seeds 0 4 42 56 104, ResNet-32, 100 ep | `results` | done (150) |
+| 2 Replacements: 25%/50% of blocks → 1x1 linear (+memory), 30 ep fine-tune | `replacement_results` | done (130 incl. linear_only) |
+| 3 TOST, linear_only, idle latency, learned pattern as fixed design, depth ResNet-62 | `results_pattern`, `results_depth_b10`, `analysis/equivalence_phase3.csv` | done; depth stopped at 10/15 (old read) |
+| 4 Rerun of all memory runs with the M_{l-1} read | `results_prev`, `replacement_results_prev`, `results_pattern_prev`, `results_depth_b{10,18}_prev` | running |
+
+Key findings (old read unless noted):
+- No accuracy gain: memory within ±0.3pp of ResNet; TOST ±0.5pp: 5/12 cells equivalent, 1 tiny +0.31pp, rest inconclusive.
+- Networks depend on memory (bypass at all blocks −11 to −48pp at batch 128; shuffle up to −70pp), but that is co-adaptation.
+- CIFAR-100 stage 3 learns eta→0, beta→−1 (S ≈ 2x − M); replicates on new seeds. Training it as a fixed pattern = ResNet (equivalent, +0.14pp).
+- Replacements: linear_only (no shortcut) ≈ linear_plain; memory never better. Memory ≈1.7× slower at batch 1 on an idle GPU at equal MACs.
+- ResNet-62 (3–4 seeds): no memory gain.
+- M_{l-1} read, partial (CIFAR-10 batch 16/32, 18 runs): accuracy unchanged (±0.3pp); memory dependence stronger
+  (bypass −47 to −77pp); stage 3 learns eta→1, beta→+1 = shortcut from the previous block's input. Last-block eta stays 0.5 (never read — sanity check).
+
+## Current status (update this section)
+
+- Nov 28: phase 4 crashed (disk `/mnt/hdd0` full, not caused by this study) after 18/60 core runs.
+- Nov 30: resumed with `bash run_prev_pipeline.sh`.
+- Dec 3: paused on jem's request (one Ctrl+C in screen `depth-memory`, clean exit "Summary: 129 completed runs"). Was in core step, run
+  `cifar100_memory_learned_b16_s104_c9ef567720f6` at epoch 12/100. Resume: in screen `depth-memory`, `bash run_prev_pipeline.sh`.
+- Dec 10 17:49: resumed by Claude on jem's request in screen `1623431.depth-memory`, log `logs/prev_pipeline_all_20261210_174945.log`;
+  continued `cifar100_memory_learned_b16_s104` from epoch 13. Core 39/60 were done at that point. GPU shared with another user's GAN job.
+- Dec 16 17:21: phase 4 COMPLETE (log ends "PREV PIPELINE STEP 'all' COMPLETE", no errors; b18 15/15; final TOST in `analysis/equivalence_prev.csv`). Dec 16 ~21:50 (Claude, user request): draft rebuilt from final data (collect.py rerun; backups `*.bak-20261216-*`, `data.bak-*`). Old-vs-new read table: `analysis/old_vs_new_read_equivalence.csv`. Prose updated: 6/19 memory-vs-ResNet cells have a 90% CI above 0 (CIFAR-100: core learned b32, pattern x3, ResNet-62 x2; +0.35 to +0.73 pp), 1 below (fixed b16, -0.51); none survives Holm over 19 (min adjusted p 0.08). New read vs old: CIFAR-100 cells up by up to 0.6 pp, replacement memory variants worse (to -1.84 pp vs linear_plain), reliance stronger; CIFAR-100 stage 3: blocks 11-12 keep beta<0/small eta, blocks 13-14 become skip-from-block-13 (eta->1, beta->1); last-block eta 0.50 (was not under old read).
+- Dec 16: (Claude, AmRELU session, user request) two-column reading draft of the paper in `paper_twocol_v1/` (`collect.py` → data/figs, `build_pdf.py` → `depth_memory_paper_draft.pdf`; read-only on results). Built from phase-4 results with b18 at 14/15; to be rebuilt when the pipeline (last b18 run + final TOST) ends. `paper_draft_v1/` (aggregate.py, 15:56) was made by another session, not this one.
+
+## Commands
+
+```bash
+screen -S depth-memory                  # start a named screen session, then run the command inside it
+# Ctrl+A then D = detach (training keeps running); screen -r depth-memory = reattach; screen -ls = list sessions
+cd /home/jem/experiments/depth_memory_study
+bash run_prev_pipeline.sh               # all phase-4 steps, resumes
+bash run_prev_pipeline.sh core          # one step: core|replacements|pattern|depth|final
+tail -f logs/prev_pipeline_*.log        # progress
+~/venvs/report/bin/python analysis/report/build_report.py .   # old phase 1–3 PDF
+```
+
+## Next steps / my notes
+
+- When phase 4 finishes: compare old vs new read for every study, check whether CIFAR-100 stage 3 keeps S ≈ 2x − M.
+- A full-report script `analysis/report/build_full_report.py` was started but not finished (fails at `figs` not defined; build after phase 4).

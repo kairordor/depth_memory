@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-18T12:14:09+0900",
+  "argv": [
+    "compute_v1/history_variants.py",
+    "--suite",
+    "core",
+    "--blocks-per-stage",
+    "3",
+    "--output",
+    "compute_v1/results_hist_b3",
+    "--data",
+    "/home/jem/jem/data",
+    "--datasets",
+    "cifar100",
+    "--seeds",
+    "0",
+    "4",
+    "42",
+    "--run",
+    "--batches",
+    "128",
+    "--resume",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "4f888e8afac6222527d934a3e867dea4059ca8e8245acda07125d9ea9b03ed82",
+  "run_count": 6,
+  "run_ids": [
+    "cifar100_lm_resnet_b128_s0_829db88ecbab",
+    "cifar100_momentum_b128_s0_688fd5f715bc",
+    "cifar100_lm_resnet_b128_s4_c8216df935fe",
+    "cifar100_momentum_b128_s4_1a93fdcacf15",
+    "cifar100_lm_resnet_b128_s42_7f03866bfe2a",
+    "cifar100_momentum_b128_s42_9b766b39e80f"
+  ]
+}

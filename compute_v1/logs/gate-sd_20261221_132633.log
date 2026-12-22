@@ -1,0 +1,16 @@
+== gate-sd Mon Dec 21 13:26:33 JST 2026
+14 MiB, 0 %
+/dev/sda        916G  825G   45G  95% /mnt/hdd0
+planned 9
+DONE cifar100_memory_fixed_b128_s0_2640f8e6a2b0 49s full 69.16 ema25 61.32 (MAC 0.802) random25 65.84 repro 0.0e+00
+DONE cifar100_memory_fixed_b128_s42_5339e65be376 42s full 69.04 ema25 56.88 (MAC 0.792) random25 64.95 repro 0.0e+00
+DONE cifar100_memory_fixed_b128_s4_1157d3fe398a 42s full 69.48 ema25 58.76 (MAC 0.796) random25 65.51 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s0_b56b2516709b 42s full 69.16 ema25 60.72 (MAC 0.793) random25 66.80 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s42_39cd8fd9dce1 42s full 69.28 ema25 61.20 (MAC 0.792) random25 66.81 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s4_2c69d7d1e989 42s full 68.80 ema25 61.04 (MAC 0.799) random25 66.11 repro 0.0e+00
+DONE cifar100_resnet_b128_s0_51ed78914c88 38s full 70.08 ema25 61.36 (MAC 0.791) random25 67.40 repro 0.0e+00
+DONE cifar100_resnet_b128_s42_3f708f842181 38s full 70.12 ema25 60.36 (MAC 0.789) random25 66.89 repro 0.0e+00
+DONE cifar100_resnet_b128_s4_3779dec0a5ca 38s full 69.04 ema25 61.32 (MAC 0.807) random25 66.39 repro 0.0e+00
+done
+9 checkpoints summarized -> compute_v1/results_gate_sd/summary
+== gate-sd finished Mon Dec 21 13:32:52 JST 2026

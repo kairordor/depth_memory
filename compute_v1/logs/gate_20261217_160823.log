@@ -1,0 +1,37 @@
+== gate Thu Dec 17 16:08:23 JST 2026
+1205 MiB, 55 %
+/dev/sda        916G  822G   49G  95% /mnt/hdd0
+planned 30
+DONE cifar100_memory_fixed_b128_s0_5eed43089750 107s full 69.80 ema25 40.36 (MAC 0.804) random25 27.25 repro 0.0e+00
+DONE cifar100_memory_fixed_b128_s104_8416ba6c665a 106s full 69.56 ema25 33.04 (MAC 0.794) random25 26.96 repro 0.0e+00
+DONE cifar100_memory_fixed_b128_s42_35364382c8f7 105s full 69.72 ema25 36.32 (MAC 0.799) random25 30.03 repro 0.0e+00
+DONE cifar100_memory_fixed_b128_s4_88c0586eacde 106s full 70.56 ema25 40.52 (MAC 0.797) random25 26.92 repro 0.0e+00
+DONE cifar100_memory_fixed_b128_s56_e8c6fb51719b 107s full 70.04 ema25 40.32 (MAC 0.803) random25 26.09 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s0_3e2dc92815de 104s full 71.48 ema25 39.60 (MAC 0.798) random25 33.59 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s104_0d773c2666f9 105s full 70.08 ema25 31.40 (MAC 0.794) random25 34.96 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s42_582b532bdaee 107s full 70.16 ema25 41.52 (MAC 0.799) random25 34.68 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s4_2581906dc0e4 106s full 70.68 ema25 32.88 (MAC 0.797) random25 28.68 repro 0.0e+00
+DONE cifar100_memory_learned_b128_s56_3d45f62e5665 108s full 70.12 ema25 39.20 (MAC 0.795) random25 29.75 repro 0.0e+00
+DONE cifar100_resnet_b128_s0_e8a1e4448c6a 100s full 69.40 ema25 37.60 (MAC 0.794) random25 33.59 repro 0.0e+00
+DONE cifar100_resnet_b128_s104_f6565bded9d1 100s full 70.12 ema25 37.20 (MAC 0.798) random25 33.84 repro 0.0e+00
+DONE cifar100_resnet_b128_s42_7250132919ae 100s full 70.36 ema25 39.28 (MAC 0.805) random25 36.72 repro 0.0e+00
+DONE cifar100_resnet_b128_s4_5fd25493a36a 100s full 70.00 ema25 36.24 (MAC 0.793) random25 31.21 repro 0.0e+00
+DONE cifar100_resnet_b128_s56_b0ea43aebcbf 100s full 71.12 ema25 39.16 (MAC 0.800) random25 36.29 repro 0.0e+00
+DONE cifar10_memory_fixed_b128_s0_eaad75cd56ae 105s full 93.04 ema25 54.32 (MAC 0.784) random25 58.33 repro 0.0e+00
+DONE cifar10_memory_fixed_b128_s104_9f99380c2e7b 104s full 93.12 ema25 69.88 (MAC 0.784) random25 53.96 repro 0.0e+00
+DONE cifar10_memory_fixed_b128_s42_183777488ee8 104s full 92.40 ema25 54.72 (MAC 0.781) random25 55.79 repro 0.0e+00
+DONE cifar10_memory_fixed_b128_s4_ea955bac50c8 105s full 92.84 ema25 61.76 (MAC 0.779) random25 56.60 repro 0.0e+00
+DONE cifar10_memory_fixed_b128_s56_75a7e568a149 104s full 92.76 ema25 56.00 (MAC 0.789) random25 53.40 repro 0.0e+00
+DONE cifar10_memory_learned_b128_s0_cfb318672755 104s full 92.52 ema25 61.92 (MAC 0.790) random25 60.60 repro 0.0e+00
+DONE cifar10_memory_learned_b128_s104_d1d6b6988e2e 105s full 93.00 ema25 64.40 (MAC 0.781) random25 53.92 repro 0.0e+00
+DONE cifar10_memory_learned_b128_s42_f58d32148798 104s full 93.08 ema25 67.72 (MAC 0.773) random25 52.27 repro 0.0e+00
+DONE cifar10_memory_learned_b128_s4_11ad8e39ed0c 104s full 93.40 ema25 69.60 (MAC 0.783) random25 68.08 repro 0.0e+00
+DONE cifar10_memory_learned_b128_s56_92eb061729cd 104s full 93.52 ema25 56.36 (MAC 0.786) random25 56.71 repro 0.0e+00
+DONE cifar10_resnet_b128_s0_875481dc1237 98s full 94.08 ema25 68.84 (MAC 0.783) random25 69.83 repro 0.0e+00
+DONE cifar10_resnet_b128_s104_b7cba5baf48c 98s full 93.04 ema25 59.04 (MAC 0.783) random25 64.57 repro 0.0e+00
+DONE cifar10_resnet_b128_s42_d3e37f338d92 97s full 92.56 ema25 52.88 (MAC 0.792) random25 65.08 repro 0.0e+00
+DONE cifar10_resnet_b128_s4_bdadebb29a3c 98s full 93.60 ema25 57.44 (MAC 0.790) random25 62.29 repro 0.0e+00
+DONE cifar10_resnet_b128_s56_60dee986cdd2 96s full 93.76 ema25 57.64 (MAC 0.784) random25 62.25 repro 0.0e+00
+done
+30 checkpoints summarized -> compute_v1/results_gate/summary
+== gate finished Thu Dec 17 17:02:12 JST 2026

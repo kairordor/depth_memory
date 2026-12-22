@@ -1,0 +1,19 @@
+{
+  "plain": "x_next = ReLU(F_l(x)); projection shortcuts are absent",
+  "resnet": "x_next = ReLU(F_l(x) + P_l(x))",
+  "two_skip": "x_next = ReLU(F_l(x) + (x + x_previous)/2); first block in each stage uses x only",
+  "memory_update": "M_l = (1-eta_l)*M_previous + eta_l*x_l",
+  "memory_shortcut": "S_l = (1-beta_l)*x_l + beta_l*M_l = x_l + beta_l*(M_l-x_l)",
+  "memory_output": "x_next = ReLU(F_l(x_l) + S_l)",
+  "learnable": "eta_l = sigmoid(raw_eta_l); beta_l = tanh(raw_beta_l); separate scalars per eligible block",
+  "initialization": "Stage-entry block uses standard projected skip; initialize memory/history with its projected input P_l(x), discarding previous-stage memory",
+  "negative_beta": "beta<0 extrapolates away from memory; NOT a convex mixture or guaranteed forgetting",
+  "lifetime": "Memory is per input and per forward pass, across depth only; never across images/batches.",
+  "gradient": "No detach in the trained memory path. Metrics are detached. Post-add ReLU gates derivatives.",
+  "scope": "Numerical attenuation/cancellation is not semantic forgetting. Correlation is not evidence of task usefulness.",
+  "replacement": "At distributed eligible blocks: out=ReLU(A_l(x)+S_l); A_l is zero-initialized bias-free 1x1 conv. Memory-only uses A_l=0.",
+  "memory_only": "Uses learnable-memory parent; fine-tunes all remaining weights and coefficients.",
+  "linear_plain": "S_l=x; parent is standard ResNet.",
+  "linear_only": "out=ReLU(A_l(x)), no shortcut; parent is standard ResNet; A_l identity-initialized so the starting function equals linear_plain at A_l=0.",
+  "schedule": "30 fine-tuning epochs, LR .01 cosine, fresh SGD momentum; select best fine-tuning validation epoch; full controls receive identical budget."
+}

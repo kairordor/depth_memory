@@ -1,0 +1,40 @@
+{
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "platform": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+  "torch": "2.5.1+cu121",
+  "torchvision": "0.20.1+cu121",
+  "numpy": "2.5.0",
+  "device": "cuda",
+  "cuda": "12.1",
+  "cudnn": 90100,
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "source_sha256": "4f888e8afac6222527d934a3e867dea4059ca8e8245acda07125d9ea9b03ed82",
+  "argv": [
+    "compute_v1/history_variants.py",
+    "--suite",
+    "core",
+    "--blocks-per-stage",
+    "3",
+    "--output",
+    "compute_v1/results_hist_b3",
+    "--data",
+    "/home/jem/jem/data",
+    "--datasets",
+    "cifar100",
+    "--seeds",
+    "0",
+    "4",
+    "42",
+    "--run",
+    "--batches",
+    "128",
+    "--resume",
+    "--workers",
+    "0"
+  ],
+  "runtime_overrides": {
+    "data_workers": 0,
+    "torch_cpu_threads": 1,
+    "reason": "avoid multiprocessing/thread interaction; root cause of previous stall unconfirmed"
+  }
+}

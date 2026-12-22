@@ -1,0 +1,14 @@
+Files already downloaded and verified
+Files already downloaded and verified
+RESUME cifar10_plain_b16_s0_a306a57c57a6 epoch 7 batch 1600
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 7, "train_loss": 1.9192132033030191, "train_accuracy": 26.426666666666666, "validation_loss": 2.293978299713135, "validation_accuracy": 21.16, "lr": 0.09911436253643445, "train_seconds": 54.521103505045176, "best_epoch": 6, "best_validation_accuracy": 27.66}
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 8, "train_loss": 1.9338362343682183, "train_accuracy": 25.32, "validation_loss": 2.1765908361434936, "validation_accuracy": 15.4, "lr": 0.09879583809693737, "train_seconds": 50.405090315267444, "best_epoch": 6, "best_validation_accuracy": 27.66}
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 9, "train_loss": 1.899778837966919, "train_accuracy": 26.82888888888889, "validation_loss": 1.8449061279296874, "validation_accuracy": 28.16, "lr": 0.09842915805643156, "train_seconds": 52.536354411393404, "best_epoch": 9, "best_validation_accuracy": 28.16}
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 10, "train_loss": 1.9057416379080878, "train_accuracy": 26.606666666666666, "validation_loss": 5.1336922927856445, "validation_accuracy": 19.82, "lr": 0.09801468428384716, "train_seconds": 51.411914862692356, "best_epoch": 9, "best_validation_accuracy": 28.16}
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 11, "train_loss": 1.9298058533350626, "train_accuracy": 25.735555555555557, "validation_loss": 2.021419623184204, "validation_accuracy": 20.18, "lr": 0.09755282581475769, "train_seconds": 50.85988560132682, "best_epoch": 9, "best_validation_accuracy": 28.16}
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 12, "train_loss": 1.9800458802541097, "train_accuracy": 22.74222222222222, "validation_loss": 2.7147220001220704, "validation_accuracy": 13.84, "lr": 0.09704403844771128, "train_seconds": 51.743548730388284, "best_epoch": 9, "best_validation_accuracy": 28.16}
+cifar10_plain_b16_s0_a306a57c57a6 {"epoch": 13, "train_loss": 1.9492351896921793, "train_accuracy": 24.377777777777776, "validation_loss": 1.9531463331222534, "validation_accuracy": 24.14, "lr": 0.09648882429441258, "train_seconds": 51.97827930748463, "best_epoch": 9, "best_validation_accuracy": 28.16}
+Stop requested; saving at next safe boundary. Do not send SIGKILL.Stop requested; saving at next safe boundary. Do not send SIGKILL.
+
+Stop requested; saving at next safe boundary. Do not send SIGKILL.
+Summary: 0 completed runs; results/summary

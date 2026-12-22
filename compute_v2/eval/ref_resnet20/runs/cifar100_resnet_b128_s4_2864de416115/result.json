@@ -1,0 +1,300 @@
+{
+  "config": {
+    "version": "1.0.0",
+    "epochs": 100,
+    "blocks_per_stage": 3,
+    "width": 16,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "val_size": 5000,
+    "split_seed": 20260929,
+    "eval_batch": 128,
+    "diagnostic_samples": 512,
+    "diagnostic_every": 10,
+    "gradient_samples": 32,
+    "intervention_samples": 1024,
+    "intervention_blocks": null,
+    "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+    "bn": "running statistics; affine=True",
+    "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+    "precision": "fp32, no AMP",
+    "optimizer": "SGD; no weight decay on scalar memory parameters",
+    "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+    "memory_stage_policy": "reset to projected input of stage-entry block",
+    "method": "resnet",
+    "dataset": "cifar100",
+    "batch_size": 128,
+    "eta": null,
+    "beta": null,
+    "seed": 4,
+    "run_id": "cifar100_resnet_b128_s4_2864de416115"
+  },
+  "study": "compute_v1/results_shallow_b3",
+  "eval_n": 2500,
+  "calibration_n": 2500,
+  "full_macs": 40818944,
+  "unprotected": [
+    1,
+    4,
+    7
+  ],
+  "lesion_drop": {
+    "1": 15.44000506401062,
+    "4": 19.200003147125244,
+    "7": 34.4400018453598
+  },
+  "repro_max_abs": 0.0,
+  "conditions": [
+    {
+      "condition": "full",
+      "kind": "none",
+      "rate": 0,
+      "random_seed": null,
+      "mac_fraction": 1.0,
+      "accuracy": 67.79999732971191,
+      "loss": 1.2266973266601562,
+      "n": 2500,
+      "skip_rate": {},
+      "skipped_mean": 0.0,
+      "skipped_sd": 0.0,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "pgate_p0.25",
+      "kind": "pgate",
+      "rate": 0.25,
+      "random_seed": null,
+      "mac_fraction": 0.9134863887512622,
+      "accuracy": 50.80000162124634,
+      "loss": 2.2578183349609375,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.2308,
+        "4": 0.2448,
+        "7": 0.2728
+      },
+      "skipped_mean": 0.7483999729156494,
+      "skipped_sd": 0.7846934199333191,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.25_s0",
+      "kind": "prand",
+      "rate": 0.25,
+      "random_seed": 0,
+      "mac_fraction": 0.9118217762419332,
+      "accuracy": 49.320000410079956,
+      "loss": 2.275108642578125,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.2412,
+        "4": 0.254,
+        "7": 0.2676
+      },
+      "skipped_mean": 0.7627999782562256,
+      "skipped_sd": 0.757605254650116,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.25_s1",
+      "kind": "prand",
+      "rate": 0.25,
+      "random_seed": 1,
+      "mac_fraction": 0.9113593838782307,
+      "accuracy": 49.52000081539154,
+      "loss": 2.2284249145507813,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.2332,
+        "4": 0.236,
+        "7": 0.2976
+      },
+      "skipped_mean": 0.7667999863624573,
+      "skipped_sd": 0.7593737244606018,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.25_s2",
+      "kind": "prand",
+      "rate": 0.25,
+      "random_seed": 2,
+      "mac_fraction": 0.91307023562393,
+      "accuracy": 51.08000040054321,
+      "loss": 2.2171977172851562,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.2312,
+        "4": 0.2456,
+        "7": 0.2752
+      },
+      "skipped_mean": 0.7519999742507935,
+      "skipped_sd": 0.7512134909629822,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "pgate_p0.3625",
+      "kind": "pgate",
+      "rate": 0.3625,
+      "random_seed": null,
+      "mac_fraction": 0.8729808176909231,
+      "accuracy": 42.1999990940094,
+      "loss": 2.836361376953125,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.35,
+        "4": 0.3548,
+        "7": 0.394
+      },
+      "skipped_mean": 1.0987999439239502,
+      "skipped_sd": 0.8697937726974487,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.3625_s0",
+      "kind": "prand",
+      "rate": 0.3625,
+      "random_seed": 0,
+      "mac_fraction": 0.8732582531091446,
+      "accuracy": 41.71999990940094,
+      "loss": 2.70835576171875,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.3392,
+        "4": 0.368,
+        "7": 0.3892
+      },
+      "skipped_mean": 1.0964000225067139,
+      "skipped_sd": 0.8305317163467407,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.3625_s1",
+      "kind": "prand",
+      "rate": 0.3625,
+      "random_seed": 1,
+      "mac_fraction": 0.8719635544907776,
+      "accuracy": 42.59999990463257,
+      "loss": 2.7014470703125,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.3536,
+        "4": 0.3424,
+        "7": 0.4116
+      },
+      "skipped_mean": 1.1075999736785889,
+      "skipped_sd": 0.8267379403114319,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.3625_s2",
+      "kind": "prand",
+      "rate": 0.3625,
+      "random_seed": 2,
+      "mac_fraction": 0.8725646645635908,
+      "accuracy": 42.64000058174133,
+      "loss": 2.6776920166015623,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.332,
+        "4": 0.3604,
+        "7": 0.41
+      },
+      "skipped_mean": 1.1023999452590942,
+      "skipped_sd": 0.8377320170402527,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "pgate_p0.5",
+      "kind": "pgate",
+      "rate": 0.5,
+      "random_seed": null,
+      "mac_fraction": 0.8262791889569705,
+      "accuracy": 33.43999981880188,
+      "loss": 3.5079911865234377,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.4888,
+        "4": 0.4864,
+        "7": 0.5276
+      },
+      "skipped_mean": 1.5027999877929688,
+      "skipped_sd": 0.9037249684333801,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.5_s0",
+      "kind": "prand",
+      "rate": 0.5,
+      "random_seed": 0,
+      "mac_fraction": 0.8299783278665905,
+      "accuracy": 33.5999995470047,
+      "loss": 3.289021923828125,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.4748,
+        "4": 0.4856,
+        "7": 0.5104
+      },
+      "skipped_mean": 1.4708000421524048,
+      "skipped_sd": 0.8629282712936401,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.5_s1",
+      "kind": "prand",
+      "rate": 0.5,
+      "random_seed": 1,
+      "mac_fraction": 0.8278513229935591,
+      "accuracy": 33.799999952316284,
+      "loss": 3.365919384765625,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.4892,
+        "4": 0.4696,
+        "7": 0.5304
+      },
+      "skipped_mean": 1.4891999959945679,
+      "skipped_sd": 0.8483933210372925,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "prand_p0.5_s2",
+      "kind": "prand",
+      "rate": 0.5,
+      "random_seed": 2,
+      "mac_fraction": 0.8253544042295655,
+      "accuracy": 33.719998598098755,
+      "loss": 3.3679259521484375,
+      "n": 2500,
+      "skip_rate": {
+        "1": 0.4788,
+        "4": 0.4948,
+        "7": 0.5372
+      },
+      "skipped_mean": 1.5108000040054321,
+      "skipped_sd": 0.8688989281654358,
+      "frac_ge4": 0.0
+    },
+    {
+      "condition": "plesion_k3",
+      "kind": "plesion",
+      "rate": 3,
+      "random_seed": null,
+      "mac_fraction": 0.6532057272231246,
+      "accuracy": 8.03999975323677,
+      "loss": 5.895960791015625,
+      "n": 2500,
+      "skip_rate": {
+        "1": 1.0,
+        "4": 1.0,
+        "7": 1.0
+      },
+      "skipped_mean": 3.0,
+      "skipped_sd": 0.0,
+      "frac_ge4": 0.0
+    }
+  ],
+  "code_sha256": "8d3d26d48c37658f9d73f820ccabde13a4aa3d4d9e51630606c78d248b6b7ef6",
+  "time": "2026-12-22T04:49:11+0900"
+}
