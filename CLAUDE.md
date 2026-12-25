@@ -128,6 +128,14 @@ Key findings (old read unless noted):
   0 undefined refs, standalone unzip compiles (`paper_latex/v4_preview.zip`). Remaining steps when scale-up ends: write scaleup_v1/analyze.py (H1-H7),
   write paper_full_v5 (v4 + compute_v3 + pooled scale-up numbers, prose checked by reading), then
   `~/venvs/report/bin/python paper_latex/build_tex.py paper_full_v5/build_pdf.py depth_memory_v5`.
+- Dec 22 (Claude, jem's request): GitHub backup (private repos kairordor/depth_memory, kairordor/AMReLU) via SSH key ~/.ssh/id_ed25519_github
+  (public key + steps: /home/jem/experiments/github_ssh_key.txt). Staged copies in ~/github_backup/ (stage.py read-only on sources; no checkpoints/.gz/.jsonl/
+  per-epoch logs; AmRELU feature-selection per-cell JSON as _archives/*.tar.xz), push.sh, README_BACKUP.md in each repo. Pushed 22:3x: depth_memory 15226 files,
+  AMReLU 27365 files, remote == local. One-shot cron 2026-12-27 00:00 runs ~/github_backup/refresh.sh (re-list, re-stage, secret scan, push; log ~/github_backup/logs/).
+  Server shuts down Dec 27, back Dec 28: Ctrl+C scale-up before, resume with `bash scaleup_v1/run.sh all` after.
+- Dec 25 21:10 (Claude, jem's request): shutdown moved to Dec 26. Scale-up at that time: p1 30/30 + gate-sd eval done, p2 ~26/30 (R20 resnet seeds left), p3/p4 not started; GPU shared with masaki08 GAN (~30 s/epoch).
+  GitHub refresh run manually 21:07. One-shot cron 2026-12-26 00:01 runs ~/github_backup/stop_and_backup.sh: ONE Ctrl+C to screen 972752.depth-scaleup, waits for clean exit (max 30 min, no further signals),
+  logs state, then refresh.sh (backup both repos), removes itself; log ~/github_backup/logs/stop_and_backup_*.log. AFTER REBOOT: check that log, then in screen depth-scaleup `bash scaleup_v1/run.sh all` (resumes).
 - Dec 17 16:30 (Claude, AmRELU session, jem's request): two-column PDF reading report `compute_v1/report_v1/` (`collect.py` read-only → data/figs, CPU; `build_pdf.py` → `compute_v1_report.pdf`; hand-written result reading goes in `discussion.py`). Methods derive why each mechanism should work (jem asked for theory/math). To be filled when pilots B/C end; watcher in that session.
 
 ## Commands

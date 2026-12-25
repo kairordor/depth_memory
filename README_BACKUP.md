@@ -1,4 +1,4 @@
-# Backup of the server copy (Envy-750, `jem@133.78.184.119`) — snapshot of 2026-12-22
+# Backup of the server copy (Envy-750, `jem@133.78.184.119`) — snapshot of 2026-12-25
 
 Source folder: `/mnt/hdd0/home/jem/experiments/depth_memory_study`. This repository is a **GitHub-sized backup**, not the full folder:
 
