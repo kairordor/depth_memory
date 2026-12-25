@@ -1,0 +1,6 @@
+{
+  "state": "failed",
+  "error": "BrokenPipeError(32, 'Broken pipe')",
+  "traceback": "Traceback (most recent call last):\n  File \"/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py\", line 390, in training_run\n    sq=sum(float(p.grad.detach().square().sum()) for p in model.parameters() if p.grad is not None);gn=math.sqrt(sq)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py\", line 390, in <genexpr>\n    sq=sum(float(p.grad.detach().square().sum()) for p in model.parameters() if p.grad is not None);gn=math.sqrt(sq)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/hdd0/home/jem/experiments/depth_memory_study/depth_memory_experiment.py\", line 536, in handler\n    STOP=True;print('Stop requested; saving at next safe boundary. Do not send SIGKILL.',flush=True)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nBrokenPipeError: [Errno 32] Broken pipe\n",
+  "resume_from": "last valid latest.pt; failed/nonfinite state is not saved"
+}
