@@ -1,0 +1,29 @@
+{
+  "time": "2026-12-23T12:18:47+0900",
+  "argv": [
+    "compute_v2/skip_train.py",
+    "--suite",
+    "core",
+    "--output",
+    "scaleup_v1/results_gatesd_smooth",
+    "--data",
+    "/home/jem/jem/data",
+    "--datasets",
+    "cifar100",
+    "--seeds",
+    "56",
+    "--run",
+    "--batches",
+    "128",
+    "--memory-read",
+    "previous",
+    "--resume",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "80724fd30d1e358685d40c2fb795afa8a95dd1c1b1fbaccf7e9c2a77d1156c24",
+  "run_count": 1,
+  "run_ids": [
+    "cifar100_resnet_b128_s56_f32661627cc1"
+  ]
+}

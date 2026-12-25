@@ -1,0 +1,2 @@
+dataset,method,batch_size,eta,beta,n,seeds,test_accuracy_mean,test_accuracy_sample_sd,test_loss_mean,test_loss_sample_sd,validation_accuracy_mean,validation_accuracy_sample_sd,elapsed_seconds_mean,elapsed_seconds_sample_sd
+cifar100,resnet,128,,,2,"104,56",69.03,0.282842712474623,1.1596777954101563,0.015930095300406347,69.1,0.3676955262170019,3355.4636579826474,6.674444936100556

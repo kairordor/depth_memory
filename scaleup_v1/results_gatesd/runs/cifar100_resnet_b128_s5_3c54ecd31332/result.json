@@ -1,0 +1,68 @@
+{
+  "config": {
+    "version": "1.0.0",
+    "epochs": 100,
+    "blocks_per_stage": 5,
+    "width": 16,
+    "lr": 0.1,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "val_size": 5000,
+    "split_seed": 20260929,
+    "eval_batch": 128,
+    "diagnostic_samples": 512,
+    "diagnostic_every": 10,
+    "gradient_samples": 32,
+    "intervention_samples": 1024,
+    "intervention_blocks": null,
+    "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
+    "bn": "running statistics; affine=True",
+    "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
+    "precision": "fp32, no AMP",
+    "optimizer": "SGD; no weight decay on scalar memory parameters",
+    "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
+    "memory_stage_policy": "reset to projected input of stage-entry block",
+    "skip_training": {
+      "variant": "gatesd",
+      "q_gate": 0.25,
+      "q_rand": 0.15,
+      "smooth": 0.0,
+      "protected": "last eligible block of each stage",
+      "scaling": "none (train as deployed)",
+      "gate": "ema: ||x-E||/||x||, E reset to projected entry input, E<-E/2+x/2; batch quantile in training",
+      "smooth_pairs": "consecutive unprotected eligible blocks within a stage"
+    },
+    "method": "resnet",
+    "dataset": "cifar100",
+    "batch_size": 128,
+    "eta": null,
+    "beta": null,
+    "seed": 5,
+    "run_id": "cifar100_resnet_b128_s5_3c54ecd31332"
+  },
+  "selected_epoch": 94,
+  "validation": {
+    "loss": 1.2283063117980957,
+    "accuracy": 68.2,
+    "n": 5000
+  },
+  "test": {
+    "loss": 1.2311663487434388,
+    "accuracy": 67.14,
+    "n": 10000
+  },
+  "final_validation": {
+    "epoch": 100,
+    "train_loss": 0.5419503938039144,
+    "train_accuracy": 84.43333333333334,
+    "validation_loss": 1.2344186492919922,
+    "validation_accuracy": 67.96,
+    "lr": 2.467198171342e-05,
+    "train_seconds": 55.450730208307505,
+    "best_epoch": 94,
+    "best_validation_accuracy": 68.2
+  },
+  "elapsed_seconds": 6853.472441829741,
+  "peak_cuda_allocated_bytes": 555785728,
+  "intervention_effects": []
+}

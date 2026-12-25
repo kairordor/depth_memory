@@ -51,12 +51,12 @@
         "smooth_pairs": "consecutive unprotected eligible blocks within a stage"
       },
       "method": "resnet",
-      "dataset": "cifar10",
+      "dataset": "cifar100",
       "batch_size": 128,
       "eta": null,
       "beta": null,
-      "seed": 104,
-      "run_id": "cifar10_resnet_b128_s104_a71a48c5b47b"
+      "seed": 7,
+      "run_id": "cifar100_resnet_b128_s7_6b28409b8fe4"
     }
   ],
   "run_count": 1

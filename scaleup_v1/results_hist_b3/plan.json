@@ -54,277 +54,13 @@
           "v0": 0
         }
       },
-      "dataset": "cifar10",
-      "batch_size": 128,
-      "eta": null,
-      "beta": null,
-      "seed": 0,
-      "method": "lm_resnet",
-      "run_id": "cifar10_lm_resnet_b128_s0_5bacc764cc37"
-    },
-    {
-      "version": "1.0.0",
-      "epochs": 100,
-      "blocks_per_stage": 3,
-      "width": 16,
-      "lr": 0.1,
-      "momentum": 0.9,
-      "weight_decay": 0.0005,
-      "val_size": 5000,
-      "split_seed": 20260929,
-      "eval_batch": 128,
-      "diagnostic_samples": 512,
-      "diagnostic_every": 10,
-      "gradient_samples": 32,
-      "intervention_samples": 1024,
-      "intervention_blocks": null,
-      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
-      "bn": "running statistics; affine=True",
-      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
-      "precision": "fp32, no AMP",
-      "optimizer": "SGD; no weight decay on scalar memory parameters",
-      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
-      "memory_stage_policy": "reset to projected input of stage-entry block",
-      "history_baselines": {
-        "lm_resnet": {
-          "k_init": [
-            -0.1,
-            0.0
-          ],
-          "k": "unbounded, no weight decay"
-        },
-        "momentum": {
-          "gamma": 0.9,
-          "v0": 0
-        }
-      },
-      "dataset": "cifar10",
-      "batch_size": 128,
-      "eta": null,
-      "beta": null,
-      "seed": 0,
-      "method": "momentum",
-      "run_id": "cifar10_momentum_b128_s0_3adfa2e4f507"
-    },
-    {
-      "version": "1.0.0",
-      "epochs": 100,
-      "blocks_per_stage": 3,
-      "width": 16,
-      "lr": 0.1,
-      "momentum": 0.9,
-      "weight_decay": 0.0005,
-      "val_size": 5000,
-      "split_seed": 20260929,
-      "eval_batch": 128,
-      "diagnostic_samples": 512,
-      "diagnostic_every": 10,
-      "gradient_samples": 32,
-      "intervention_samples": 1024,
-      "intervention_blocks": null,
-      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
-      "bn": "running statistics; affine=True",
-      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
-      "precision": "fp32, no AMP",
-      "optimizer": "SGD; no weight decay on scalar memory parameters",
-      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
-      "memory_stage_policy": "reset to projected input of stage-entry block",
-      "history_baselines": {
-        "lm_resnet": {
-          "k_init": [
-            -0.1,
-            0.0
-          ],
-          "k": "unbounded, no weight decay"
-        },
-        "momentum": {
-          "gamma": 0.9,
-          "v0": 0
-        }
-      },
-      "dataset": "cifar10",
-      "batch_size": 128,
-      "eta": null,
-      "beta": null,
-      "seed": 4,
-      "method": "lm_resnet",
-      "run_id": "cifar10_lm_resnet_b128_s4_88e99ff6252d"
-    },
-    {
-      "version": "1.0.0",
-      "epochs": 100,
-      "blocks_per_stage": 3,
-      "width": 16,
-      "lr": 0.1,
-      "momentum": 0.9,
-      "weight_decay": 0.0005,
-      "val_size": 5000,
-      "split_seed": 20260929,
-      "eval_batch": 128,
-      "diagnostic_samples": 512,
-      "diagnostic_every": 10,
-      "gradient_samples": 32,
-      "intervention_samples": 1024,
-      "intervention_blocks": null,
-      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
-      "bn": "running statistics; affine=True",
-      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
-      "precision": "fp32, no AMP",
-      "optimizer": "SGD; no weight decay on scalar memory parameters",
-      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
-      "memory_stage_policy": "reset to projected input of stage-entry block",
-      "history_baselines": {
-        "lm_resnet": {
-          "k_init": [
-            -0.1,
-            0.0
-          ],
-          "k": "unbounded, no weight decay"
-        },
-        "momentum": {
-          "gamma": 0.9,
-          "v0": 0
-        }
-      },
-      "dataset": "cifar10",
-      "batch_size": 128,
-      "eta": null,
-      "beta": null,
-      "seed": 4,
-      "method": "momentum",
-      "run_id": "cifar10_momentum_b128_s4_a4e281c9f8bb"
-    },
-    {
-      "version": "1.0.0",
-      "epochs": 100,
-      "blocks_per_stage": 3,
-      "width": 16,
-      "lr": 0.1,
-      "momentum": 0.9,
-      "weight_decay": 0.0005,
-      "val_size": 5000,
-      "split_seed": 20260929,
-      "eval_batch": 128,
-      "diagnostic_samples": 512,
-      "diagnostic_every": 10,
-      "gradient_samples": 32,
-      "intervention_samples": 1024,
-      "intervention_blocks": null,
-      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
-      "bn": "running statistics; affine=True",
-      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
-      "precision": "fp32, no AMP",
-      "optimizer": "SGD; no weight decay on scalar memory parameters",
-      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
-      "memory_stage_policy": "reset to projected input of stage-entry block",
-      "history_baselines": {
-        "lm_resnet": {
-          "k_init": [
-            -0.1,
-            0.0
-          ],
-          "k": "unbounded, no weight decay"
-        },
-        "momentum": {
-          "gamma": 0.9,
-          "v0": 0
-        }
-      },
-      "dataset": "cifar10",
-      "batch_size": 128,
-      "eta": null,
-      "beta": null,
-      "seed": 42,
-      "method": "lm_resnet",
-      "run_id": "cifar10_lm_resnet_b128_s42_10b1e75358b4"
-    },
-    {
-      "version": "1.0.0",
-      "epochs": 100,
-      "blocks_per_stage": 3,
-      "width": 16,
-      "lr": 0.1,
-      "momentum": 0.9,
-      "weight_decay": 0.0005,
-      "val_size": 5000,
-      "split_seed": 20260929,
-      "eval_batch": 128,
-      "diagnostic_samples": 512,
-      "diagnostic_every": 10,
-      "gradient_samples": 32,
-      "intervention_samples": 1024,
-      "intervention_blocks": null,
-      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
-      "bn": "running statistics; affine=True",
-      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
-      "precision": "fp32, no AMP",
-      "optimizer": "SGD; no weight decay on scalar memory parameters",
-      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
-      "memory_stage_policy": "reset to projected input of stage-entry block",
-      "history_baselines": {
-        "lm_resnet": {
-          "k_init": [
-            -0.1,
-            0.0
-          ],
-          "k": "unbounded, no weight decay"
-        },
-        "momentum": {
-          "gamma": 0.9,
-          "v0": 0
-        }
-      },
-      "dataset": "cifar10",
-      "batch_size": 128,
-      "eta": null,
-      "beta": null,
-      "seed": 42,
-      "method": "momentum",
-      "run_id": "cifar10_momentum_b128_s42_8e247fa83c90"
-    },
-    {
-      "version": "1.0.0",
-      "epochs": 100,
-      "blocks_per_stage": 3,
-      "width": 16,
-      "lr": 0.1,
-      "momentum": 0.9,
-      "weight_decay": 0.0005,
-      "val_size": 5000,
-      "split_seed": 20260929,
-      "eval_batch": 128,
-      "diagnostic_samples": 512,
-      "diagnostic_every": 10,
-      "gradient_samples": 32,
-      "intervention_samples": 1024,
-      "intervention_blocks": null,
-      "augmentation": "pad4/randomcrop32/hflip; sample+epoch deterministic",
-      "bn": "running statistics; affine=True",
-      "schedule": "cosine epoch schedule, no warmup, fixed LR across batches",
-      "precision": "fp32, no AMP",
-      "optimizer": "SGD; no weight decay on scalar memory parameters",
-      "validation": "stratified fixed train/val split, highest validation accuracy; ties earlier",
-      "memory_stage_policy": "reset to projected input of stage-entry block",
-      "history_baselines": {
-        "lm_resnet": {
-          "k_init": [
-            -0.1,
-            0.0
-          ],
-          "k": "unbounded, no weight decay"
-        },
-        "momentum": {
-          "gamma": 0.9,
-          "v0": 0
-        }
-      },
-      "dataset": "cifar10",
+      "dataset": "cifar100",
       "batch_size": 128,
       "eta": null,
       "beta": null,
       "seed": 56,
       "method": "lm_resnet",
-      "run_id": "cifar10_lm_resnet_b128_s56_4b1bad90fd80"
+      "run_id": "cifar100_lm_resnet_b128_s56_baa29def7222"
     },
     {
       "version": "1.0.0",
@@ -362,13 +98,13 @@
           "v0": 0
         }
       },
-      "dataset": "cifar10",
+      "dataset": "cifar100",
       "batch_size": 128,
       "eta": null,
       "beta": null,
       "seed": 56,
       "method": "momentum",
-      "run_id": "cifar10_momentum_b128_s56_015658544e5c"
+      "run_id": "cifar100_momentum_b128_s56_0d083675eede"
     },
     {
       "version": "1.0.0",
@@ -406,13 +142,13 @@
           "v0": 0
         }
       },
-      "dataset": "cifar10",
+      "dataset": "cifar100",
       "batch_size": 128,
       "eta": null,
       "beta": null,
       "seed": 104,
       "method": "lm_resnet",
-      "run_id": "cifar10_lm_resnet_b128_s104_070f2b891b9b"
+      "run_id": "cifar100_lm_resnet_b128_s104_ff213c0bf3e7"
     },
     {
       "version": "1.0.0",
@@ -450,14 +186,14 @@
           "v0": 0
         }
       },
-      "dataset": "cifar10",
+      "dataset": "cifar100",
       "batch_size": 128,
       "eta": null,
       "beta": null,
       "seed": 104,
       "method": "momentum",
-      "run_id": "cifar10_momentum_b128_s104_d957ac70908e"
+      "run_id": "cifar100_momentum_b128_s104_699118bfa83e"
     }
   ],
-  "run_count": 10
+  "run_count": 4
 }

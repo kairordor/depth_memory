@@ -1,6 +1,9 @@
 {
-  "state": "running",
-  "epoch": 78,
-  "next_batch": 300,
-  "elapsed_seconds": 2323.2863556668162
+  "state": "completed",
+  "selected_epoch": 95,
+  "test": {
+    "loss": 1.0847593675613403,
+    "accuracy": 69.43,
+    "n": 10000
+  }
 }

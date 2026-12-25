@@ -1,0 +1,38 @@
+{
+  "time": "2026-12-23T04:08:12+0900",
+  "argv": [
+    "depth_study.py",
+    "--suite",
+    "core",
+    "--blocks-per-stage",
+    "3",
+    "--output",
+    "scaleup_v1/results_shallow_b3",
+    "--datasets",
+    "cifar100",
+    "--seeds",
+    "56",
+    "104",
+    "--memory-read",
+    "previous",
+    "--data",
+    "/home/jem/jem/data",
+    "--run",
+    "--batches",
+    "128",
+    "--resume",
+    "--retry-failed",
+    "--workers",
+    "0"
+  ],
+  "source_sha256": "6c3ed1cceb9df2cfffba74f981354dec2cfc16fd8879c6069b96ec9e6c2a43d5",
+  "run_count": 6,
+  "run_ids": [
+    "cifar100_resnet_b128_s56_e2cb7338d80c",
+    "cifar100_resnet_b128_s104_8add9c8d3905",
+    "cifar100_memory_fixed_b128_s56_0a21253c699d",
+    "cifar100_memory_fixed_b128_s104_d7571c3a624a",
+    "cifar100_memory_learned_b128_s56_38f29ab879ec",
+    "cifar100_memory_learned_b128_s104_573fba68a63a"
+  ]
+}

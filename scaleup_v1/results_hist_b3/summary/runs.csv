@@ -1,0 +1,5 @@
+run_id,dataset,method,batch_size,seed,eta,beta,test_accuracy,test_loss,validation_accuracy,selected_epoch,elapsed_seconds
+cifar100_lm_resnet_b128_s104_ff213c0bf3e7,cifar100,lm_resnet,128,104,,,66.55,1.3528773010253907,67.8,100,2352.2145778238773
+cifar100_lm_resnet_b128_s56_baa29def7222,cifar100,lm_resnet,128,56,,,67.52,1.3065921199798585,67.26,94,2348.3273565471172
+cifar100_momentum_b128_s104_699118bfa83e,cifar100,momentum,128,104,,,66.31,1.1983767091751099,66.92,97,2305.5919509902596
+cifar100_momentum_b128_s56_0d083675eede,cifar100,momentum,128,56,,,65.91,1.1910255819320679,66.42,94,2306.9257526248693

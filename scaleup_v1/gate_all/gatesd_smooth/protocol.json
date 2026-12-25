@@ -1,0 +1,58 @@
+{
+  "study": "/mnt/hdd0/home/jem/experiments/depth_memory_study/scaleup_v1/results_gatesd_smooth",
+  "split": "val",
+  "gates": [
+    "ema",
+    "prev",
+    "oracle"
+  ],
+  "rates": [
+    0.1,
+    0.25,
+    0.5
+  ],
+  "static": [
+    [
+      "late",
+      0.25
+    ],
+    [
+      "late",
+      0.5
+    ],
+    [
+      "distributed",
+      0.25
+    ],
+    [
+      "distributed",
+      0.5
+    ]
+  ],
+  "ranked": [
+    [
+      "simrank",
+      0.25
+    ],
+    [
+      "simrank",
+      0.5
+    ],
+    [
+      "lesionrank",
+      0.25
+    ],
+    [
+      "lesionrank",
+      0.5
+    ]
+  ],
+  "random_seeds": [
+    0,
+    1,
+    2
+  ],
+  "calibration": "validation[:2500], sequential",
+  "evaluation": "validation[2500:]",
+  "code_sha256": "d5a25741cb246216b1155d3e62a27eeabf170773f924f81fa78e88314f1929ff"
+}
